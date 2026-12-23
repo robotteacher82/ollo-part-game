@@ -70,6 +70,8 @@ html,body{margin:0;height:100%;background:#dbe7f7;font-family:system-ui,"Malgun 
 #netBox{width:100%;max-width:360px;background:rgba(255,255,255,.08);border-radius:10px;padding:6px 10px;text-align:left;font-size:14px}
 #netBox summary{cursor:pointer;font-weight:700}
 #netBox input{margin:4px 0}
+body:not(.admin) .adm{display:none!important}   /* 관리자 모드에서만 보이는 것 */
+#admOv input{font:18px system-ui,"Malgun Gothic",sans-serif;padding:8px;border-radius:8px;border:0;width:100%;max-width:260px;text-align:center}
 #bdNote{font-size:12px;opacity:.75;margin-top:2px}
 #rankOv input[type=text]{font:16px system-ui,"Malgun Gothic",sans-serif;padding:8px;border-radius:8px;border:0;width:100%;max-width:300px}
 </style></head><body>
@@ -97,9 +99,9 @@ html,body{margin:0;height:100%;background:#dbe7f7;font-family:system-ui,"Malgun 
     <div class="btns">
       <button class="btn s" id="learnBtn">📖 학습하기</button>
       <button class="btn s" id="rankBtn">🏆 랭킹모드</button>
-      <button class="btn s" id="editBtn"></button>
+      <button class="btn s adm" id="editBtn"></button>
     </div>
-    <div class="set">
+    <div class="set adm">
       <div class="row"><span>문제 수</span><input type="range" id="r_count"><span class="num" data-k="count"></span></div>
       <div class="row"><span>속도(%)</span><input type="range" id="r_speed"><span class="num" data-k="speed"></span></div>
       <div class="row"><span>하트</span><input type="range" id="r_hearts"><span class="num" data-k="hearts"></span></div>
@@ -109,6 +111,7 @@ html,body{margin:0;height:100%;background:#dbe7f7;font-family:system-ui,"Malgun 
       <label class="btn s" id="rsL">백업 불러오기<input type="file" id="rs" accept=".json" hidden></label>
     </div>
     <div class="board"><div class="seg sm" id="bdSeg"><button class="btn" data-g="ollo">🏆 올로AI 랭킹</button><button class="btn" data-g="x">🏆 엑스로보 랭킹</button></div><div id="bdNote"></div><div class="sc" id="board"></div></div>
+    <div class="btns"><button class="btn s" id="admBtn"></button><button class="btn s adm" id="pwBtn">🔑 비밀번호 바꾸기</button></div>
     <p style="font-size:13px;opacity:.75">키보드: 1~6 카드 · Enter 시작 · Esc 뒤로</p>
   </div>
 
@@ -152,14 +155,23 @@ html,body{margin:0;height:100%;background:#dbe7f7;font-family:system-ui,"Malgun 
     <input type="text" id="rkSchool" maxlength="20" placeholder="학교">
     <input type="text" id="rkName" maxlength="20" placeholder="이름 (별명도 돼요)">
     <button class="btn" id="rkGo">랭킹 도전 시작</button>
-    <div class="btns"><button class="btn s" id="rkClose">닫기</button><button class="btn s" id="rkClear">이 기기 랭킹 기록 지우기</button></div>
-    <details id="netBox"><summary>🌐 온라인 랭킹(구글 시트) 설정</summary>
+    <div class="btns"><button class="btn s" id="rkClose">닫기</button><button class="btn s adm" id="rkClear">이 기기 랭킹 기록 지우기</button></div>
+    <details id="netBox" class="adm"><summary>🌐 온라인 랭킹(구글 시트) 설정</summary>
       <p style="font-size:13px">여러 기기의 점수를 선생님 구글 시트 한 곳에 모아요. 학교·이름이 그 시트에 저장되니 이름 대신 별명을 써도 돼요. 비우고 저장하면 이 기기 랭킹만 써요.</p>
       <input type="text" id="netUrl" placeholder="https://script.google.com/macros/s/…/exec">
       <input type="text" id="netCode" maxlength="40" placeholder="랭킹 코드">
       <button class="btn s" id="netSave">저장하고 연결 확인</button>
       <p id="netMsg" style="font-size:13px"></p>
     </details>
+  </div>
+
+  <div class="ov full" id="admOv" hidden>
+    <h2>🔒 관리자 모드</h2>
+    <p id="admP"></p>
+    <input type="password" id="admPw" maxlength="20" placeholder="비밀번호" autocomplete="off">
+    <input type="password" id="admPw2" maxlength="20" placeholder="새 비밀번호 한 번 더" autocomplete="off" hidden>
+    <button class="btn" id="admGo"></button>
+    <button class="btn s" id="admClose">닫기</button>
   </div>
 
   <div class="ov" id="end" hidden>
@@ -237,7 +249,9 @@ const LIM={count:[1,9999,1],speed:[1,1000,10],hearts:[1,99,1],opts:[2,6,1]};
 // 슬라이더는 자주 쓰는 구간만. 더 큰 값은 입력칸·▲▼로
 const SL={get count(){return [1,Math.max(deck(S.deck).length,2)]},speed:[10,300],hearts:[1,10],opts:[2,6]};
 // 랭킹모드 난이도: 떨어지는 시간(초) 처음 t0 → 마지막 문제 t1, 보기 수, 한 문제 점수
-const LV={'하':{t0:9,t1:4,opts:3,pt:10},'중':{t0:7,t1:3,opts:4,pt:20},'상':{t0:5.5,t1:2.2,opts:6,pt:30}};
+const LV={'하':{t0:7,t1:3,opts:3,pt:10},'중':{t0:5,t1:2.2,opts:4,pt:20},'상':{t0:3.8,t1:1.6,opts:6,pt:30}};
+// 빨리 맞힌 배수: 나오자마자 ×3 → 바닥 직전 ×0.5 (떨어진 거리 비율 f 로 계산)
+const SPD_MAX=3,SPD_MIN=.5,gainOf=(pt,f)=>Math.round(pt*(SPD_MAX-(SPD_MAX-SPD_MIN)*Math.min(1,Math.max(0,f))));
 // 고른 묶음(deck)과 부품·로봇별 마지막 묶음(dk). 1.1.0 의 kind 는 올로AI 부품 / 올로AI 1단계로 옮긴다
 function deckOf(o){
   const fb={parts:'p_ollo',robots:'r_ollo1'},dk={};
@@ -251,7 +265,7 @@ const NET_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 function extra(o){
   const k=o.rk&&typeof o.rk==='object'?o.rk:{},str=v=>typeof v==='string'?v.trim().slice(0,20):'';
   return {sel:Array.isArray(o.sel)?[...new Set(o.sel)].filter(id=>DK[id]&&DK[id].g==='robots'&&!DK[id].m):[],
-    rk:{g:k.g==='x'?'x':'ollo',lvl:LV[k.lvl]?k.lvl:'중',school:str(k.school),name:str(k.name)},bd:o.bd==='x'?'x':'ollo',lnHide:o.lnHide===true,
+    rk:{g:k.g==='x'?'x':'ollo',lvl:LV[k.lvl]?k.lvl:'중',school:str(k.school),name:str(k.name)},bd:o.bd==='x'?'x':'ollo',lnHide:o.lnHide===true,pw:typeof o.pw==='string'&&/^[0-9a-z]{1,8}$/.test(o.pw)?o.pw:'',
     net:{url:o.net&&NET_RE.test(o.net.url)?o.net.url:'',code:o.net&&typeof o.net.code==='string'?o.net.code.slice(0,40):''}};
 }
 let S=load();
@@ -344,7 +358,7 @@ $('addGo').onclick=()=>{
   if(!saveItems()){I[k].add.pop();return}
   addImg=null;$('addPrev').hidden=true;$('addName').value='';toast('추가했어요: '+n);renderList();
 };
-function openEdit(){if(DK[S.deck].m)return;$('edT').textContent=KIND[DK[S.deck].g].icon+' '+DK[S.deck].name+' 목록 고치기';$('edFind').value='';renderList();$('edit').hidden=false}
+function openEdit(){if(DK[S.deck].m||!isAdmin())return;$('edT').textContent=KIND[DK[S.deck].g].icon+' '+DK[S.deck].name+' 목록 고치기';$('edFind').value='';renderList();$('edit').hidden=false}
 function renderList(){
   const k=S.deck,f=$('edFind').value.trim(),L=$('edList');L.innerHTML='';
   const items=deck(k).filter(q=>!f||q.n.includes(f)||(q.orig||'').includes(f));
@@ -384,6 +398,37 @@ $('chgImg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!chg
 })};
 $('edFind').oninput=renderList;
 $('editBtn').onclick=()=>S.deck==='mix_sel'?openSel():openEdit();
+
+// ---- 관리자 모드: 목록 고치기·설정·백업·랭킹 지우기·온라인 설정은 비밀번호를 넣어야 보인다(앱을 다시 켜면 일반 모드) ----
+// shortcut: 비밀번호는 기기 안에 간단한 해시로만 둔다(학생이 설정을 바꾸지 못하게 하는 정도, 개발자 도구까지 막지는 못함)
+const AKEY='olloPartGame.admin',DEF_PW='1234';
+const pwHash=t=>{let h=2166136261;for(const c of 'ollo|'+t){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
+const isAdmin=()=>document.body.classList.contains('admin');
+function setAdmin(on){
+  document.body.classList.toggle('admin',on);try{on?sessionStorage.setItem(AKEY,'1'):sessionStorage.removeItem(AKEY)}catch(e){}
+  $('admBtn').textContent=on?'🔓 관리자 모드 끝내기':'🔒 관리자 모드';
+}
+let admMode='in';
+function openAdm(m){
+  admMode=m;$('admPw').value=$('admPw2').value='';$('admPw2').hidden=m!=='chg';
+  $('admP').textContent=m==='chg'?'새 비밀번호를 두 번 적어 주세요 (4~20자)':'목록 고치기 · 설정 · 백업은\n관리자 비밀번호를 넣어야 보여요.';
+  $('admGo').textContent=m==='chg'?'바꾸기':'들어가기';$('admOv').hidden=false;$('admPw').focus();
+}
+$('admBtn').onclick=()=>{if(isAdmin()){setAdmin(false);toast('관리자 모드를 끝냈어요');showMenu()}else openAdm('in')};
+$('pwBtn').onclick=()=>openAdm('chg');
+$('admGo').onclick=()=>{
+  const a=$('admPw').value;
+  if(admMode==='in'){
+    if(pwHash(a)!==(S.pw||pwHash(DEF_PW))){$('admPw').value='';return toast('비밀번호가 맞지 않아요')}
+    setAdmin(true);$('admOv').hidden=true;toast('관리자 모드예요 🔓');showMenu();return;
+  }
+  if(a.length<4)return toast('4자 이상 적어 주세요');
+  if(a!==$('admPw2').value)return toast('두 번 적은 비밀번호가 달라요');
+  S.pw=pwHash(a);save();$('admOv').hidden=true;toast('비밀번호를 바꿨어요');
+};
+for(const id of ['admPw','admPw2'])$(id).onkeydown=e=>{if(e.key==='Enter')$('admGo').click()};
+$('admClose').onclick=()=>{$('admOv').hidden=true};
+setAdmin((()=>{try{return sessionStorage.getItem(AKEY)==='1'}catch(e){return false}})());
 
 // ---- 단계 골라 섞기 ----
 function openSel(){
@@ -475,7 +520,7 @@ function showRk(){
   for(const b of $('rkG').children){b.textContent=SER[b.dataset.v].name+' 전체 ('+deck('mix_'+b.dataset.v).length+'대)';b.classList.toggle('on',b.dataset.v===S.rk.g)}
   for(const b of $('rkL').children)b.classList.toggle('on',b.dataset.v===S.rk.lvl);
   const v=LV[S.rk.lvl],n=deck('mix_'+S.rk.g).length;
-  $('rkInfo').textContent='보기 '+v.opts+'개 · 처음 '+v.t0+'초 → 마지막 문제 '+v.t1+'초 만에 떨어져요\n한 문제 '+v.pt+'점 + 빨리 맞히면 보너스 최대 10점'+(n<2?'\n⚠️ 이 묶음에는 로봇이 2개 이상 있어야 해요':'');
+  $('rkInfo').textContent='보기 '+v.opts+'개 · 처음 '+v.t0+'초 → 마지막 문제 '+v.t1+'초 만에 떨어져요\n한 문제 '+v.pt+'점 × 빠르기 (나오자마자 맞히면 3배 ~ 바닥 직전 0.5배)'+(n<2?'\n⚠️ 이 묶음에는 로봇이 2개 이상 있어야 해요':'');
   $('rkGo').disabled=n<2;$('rkClear').textContent='이 기기 랭킹 기록 지우기';
 }
 for(const b of $('rkG').children)b.onclick=()=>{S.rk.g=b.dataset.v;save();showRk()};
@@ -546,8 +591,11 @@ function pick(b){
 function land(b){
   robot.classList.remove('jump');void robot.offsetWidth;robot.classList.add('jump');
   if(b.q.n===cur.n){
-    if(mode==='rank')pts+=LV[S.rk.lvl].pt+Math.max(0,Math.round(10*(1-Math.max(y,0)/(sky.clientHeight-110))));
-    busy=true;score++;beep(740,.15);say('정답! ✅');b.classList.add('good');
+    busy=true;score++;beep(740,.15);
+    if(mode==='rank'){
+      const f=(y+130)/(sky.clientHeight-110+130),g=gainOf(LV[S.rk.lvl].pt,f);   // f: 떨어진 거리 비율(0 처음 ~ 1 바닥)
+      pts+=g;say((f<.3?'⚡ 번개! ':f<.6?'👍 정답! ':'정답! ')+'+'+g+'점');
+    }else say('정답! ✅');b.classList.add('good');
     const r=b.getBoundingClientRect(),s=sky.getBoundingClientRect();
     part.classList.add('fly');x=r.left-s.left+r.width/2-75;y=sky.clientHeight;place();
     setTimeout(()=>{qi++;next()},550);
@@ -614,11 +662,11 @@ $('home').onclick=toHome;
 // 뒤로(안드로이드 뒤로 단추·Esc): 열린 창을 닫고, 게임 중·끝 화면이면 처음 화면으로. 처음 화면이면 false(앱이 닫힘)
 window.goBack=function(){
   if(!$('edit').hidden){$('edClose').click();return true}
-  for(const id of ['selOv','learn','rankOv'])if(!$(id).hidden){$(id).hidden=true;showMenu();return true}
+  for(const id of ['selOv','learn','rankOv','admOv'])if(!$(id).hidden){$(id).hidden=true;showMenu();return true}
   if(st!=='menu'){toHome();return true}
   return false;
 };
-const OVS=['edit','selOv','learn','rankOv'];
+const OVS=['edit','selOv','learn','rankOv','admOv'];
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){goBack();return}
   if(e.target.tagName==='INPUT')return;
