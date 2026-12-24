@@ -13,11 +13,13 @@ html,body{margin:0;height:100%;background:#dbe7f7;font-family:system-ui,"Malgun 
 #part.fly{transition:transform .45s ease-in}
 #msg{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:24px;font-weight:800;color:#1c2a44;text-shadow:0 1px 0 #fff;pointer-events:none}
 #floor{position:relative;height:74px;background:#8a97ad;border-top:4px solid #6b7890}
-#robot{position:absolute;bottom:62px;left:0;width:58px;height:70px;transform:translateX(-50%)}
+#robot{position:absolute;bottom:56px;left:0;width:100px;height:96px;transform:translateX(-50%)}
+#robot>*{width:100%;height:100%;object-fit:contain;display:block}
+.card.sel{box-shadow:0 0 0 4px #ffb300}   /* 방향키로 고른 카드(꼭두가 그 위에 있음) */
 #robot.jump{animation:jump .35s ease-out}
 @keyframes jump{50%{bottom:110px}}
 #cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 6px 8px;margin-top:-58px;position:relative}
-.card{min-height:76px;border:3px solid #2b3a5c;border-radius:12px;background:#fff;color:#1c2a44;font:700 15px/1.25 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;padding:4px 3px;cursor:pointer}
+.card{min-height:76px;border:3px solid #2b3a5c;border-radius:12px;background:#fff;color:#1c2a44;font:700 15px/1.25 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;min-width:0;padding:4px 3px;cursor:pointer}
 .card .k{display:block;font-size:11px;color:#7b88a3}
 .card.bad{background:#f0a0a0;cursor:default}
 .card.good{background:#9be3a6}
@@ -83,19 +85,23 @@ body:not(.admin) .adm{display:none!important}   /* 관리자 모드에서만 보
 #rnTip{font:800 15px system-ui,"Malgun Gothic",sans-serif;color:#1c2a44;text-shadow:0 1px 0 #fff;margin-top:3px;white-space:nowrap}
 #rnMsg{position:absolute;left:0;right:0;top:186px;text-align:center;font:800 24px system-ui,"Malgun Gothic",sans-serif;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.6);pointer-events:none;padding:0 8px}
 #rnPad{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:14px}
-#rnPad button{width:68px;height:52px;border:0;border-radius:14px;background:rgba(255,255,255,.78);font-size:24px;color:#1c2a44;cursor:pointer;touch-action:none}
+#rnStart input{font:16px system-ui,"Malgun Gothic",sans-serif;padding:8px;border-radius:8px;border:0;width:100%;max-width:300px}
+#rnOpts{display:flex;gap:4px;margin-top:4px;max-width:96vw}
+#rnOpts span{flex:1;min-width:88px;background:rgba(255,255,255,.9);border:2px solid #2b3a5c;border-radius:8px;padding:2px 4px;font:800 13px system-ui,"Malgun Gothic",sans-serif;color:#1c2a44;text-align:center;overflow-wrap:anywhere}
+#rnOpts span.air{background:#fff7cc;border-color:#e6a700}
+#rnPad button{width:60px;height:52px;border:0;border-radius:14px;background:rgba(255,255,255,.78);font-size:24px;color:#1c2a44;cursor:pointer;touch-action:none}
 </style></head><body>
 <div id="app">
   <div id="hud"><span id="hearts"></span><span id="score"></span><span id="prog"></span></div>
   <div id="sky"><img id="part" alt=""><div id="msg"></div></div>
   <div id="floor">
-    <svg id="robot" viewBox="0 0 58 70" aria-hidden="true">
+    <div id="robot"><img id="kkImg" alt="" hidden><svg id="robotSvg" viewBox="0 0 58 70" aria-hidden="true">
       <line x1="29" y1="2" x2="29" y2="12" stroke="#2b3a5c" stroke-width="3"/><circle cx="29" cy="4" r="4" fill="#ff6a4d"/>
       <rect x="9" y="12" width="40" height="26" rx="8" fill="#f5f8ff" stroke="#2b3a5c" stroke-width="3"/>
       <circle cx="22" cy="25" r="4" fill="#2b3a5c"/><circle cx="36" cy="25" r="4" fill="#2b3a5c"/>
       <rect x="14" y="40" width="30" height="20" rx="5" fill="#4d8cff" stroke="#2b3a5c" stroke-width="3"/>
       <rect x="16" y="60" width="9" height="9" rx="2" fill="#2b3a5c"/><rect x="33" y="60" width="9" height="9" rx="2" fill="#2b3a5c"/>
-    </svg>
+    </svg></div>
   </div>
   <div id="cards"></div>
 
@@ -121,9 +127,9 @@ body:not(.admin) .adm{display:none!important}   /* 관리자 모드에서만 보
       <button class="btn s" id="bk">백업 저장</button>
       <label class="btn s" id="rsL">백업 불러오기<input type="file" id="rs" accept=".json" hidden></label>
     </div>
-    <div class="board"><div class="seg sm" id="bdSeg"><button class="btn" data-g="ollo">🏆 올로AI 랭킹</button><button class="btn" data-g="x">🏆 엑스로보 랭킹</button></div><div id="bdNote"></div><div class="sc" id="board"></div></div>
+    <div class="board"><div class="seg sm" id="bdSeg"><button class="btn" data-g="ollo">🏆 올로AI</button><button class="btn" data-g="x">🏆 엑스로보</button><button class="btn" data-g="run">🏃 로봇런</button></div><div id="bdNote"></div><div class="sc" id="board"></div></div>
     <div class="btns"><button class="btn s" id="admBtn"></button><button class="btn s adm" id="pwBtn">🔑 비밀번호 바꾸기</button></div>
-    <p style="font-size:13px;opacity:.75">키보드: 1~6 카드 · Enter 시작 · Esc 뒤로 · 로봇런 ←→↑</p>
+    <p style="font-size:13px;opacity:.75">키보드: ←→↑↓ 꼭두 옮기기 · Space·Enter 입력 · 1~6 카드 · Esc 뒤로</p>
   </div>
 
   <div class="ov" id="edit" hidden>
@@ -194,10 +200,15 @@ body:not(.admin) .adm{display:none!important}   /* 관리자 모드에서만 보
   <div id="run" hidden>
     <canvas id="rnCv"></canvas>
     <div id="rnHud"><span id="rnH"></span><span id="rnS"></span><span id="rnP"></span></div>
-    <div id="rnQ"><img id="rnImg" alt="문제 그림"><span id="rnTip"></span></div>
+    <div id="rnQ"><img id="rnImg" alt="문제 그림"><span id="rnTip"></span><div id="rnOpts" aria-label="다가오는 이름(왼쪽·가운데·오른쪽)"></div></div>
     <div id="rnMsg"></div>
-    <div id="rnPad"><button data-a="L" aria-label="왼쪽 줄로">◀</button><button data-a="J" aria-label="점프">▲</button><button data-a="R" aria-label="오른쪽 줄로">▶</button></div>
-    <div class="ov" id="rnEnd" hidden><h1 id="rnEndT"></h1><p id="rnEndP"></p><button class="btn" id="rnAgain">다시 하기</button><button class="btn s" id="rnHome">처음 화면</button></div>
+    <div id="rnPad"><button data-a="L" aria-label="왼쪽 줄로">◀</button><button data-a="J" aria-label="점프">▲</button><button data-a="S" aria-label="슬라이딩">▼</button><button data-a="R" aria-label="오른쪽 줄로">▶</button></div>
+    <div class="ov" id="rnStart" hidden><h1>🏃 로봇런</h1><p id="rnDeck"></p>
+      <p style="font-size:14px">◀ ▶ 줄 옮기기 · ▲ 점프 · ▼ 슬라이딩 (밀기·방향키도 돼요)<br>✨ 반짝이는 이름 판은 점프해서 부딪혀요</p>
+      <div class="seg sm" id="rnLv"><button class="btn" data-v="쉬움">쉬움</button><button class="btn" data-v="보통">보통</button><button class="btn" data-v="어려움">어려움</button></div>
+      <input type="text" id="rnSchool" maxlength="20" placeholder="학교 (선택)"><input type="text" id="rnName" maxlength="20" placeholder="이름 또는 별명 (넣으면 랭킹에 올라요)">
+      <p id="rnBest"></p><button class="btn" id="rnGo">달리기 시작</button><button class="btn s" id="rnBack">처음 화면</button></div>
+    <div class="ov" id="rnEnd" hidden><h1 id="rnEndT"></h1><p id="rnEndP"></p><button class="btn" id="rnAgain">다시 하기</button><button class="btn s" id="rnLvBtn">난이도 바꾸기</button><button class="btn s" id="rnHome">처음 화면</button></div>
   </div>
   <div id="toast" hidden></div>
 </div>
@@ -271,6 +282,8 @@ const LIM={count:[1,9999,1],speed:[1,1000,10],hearts:[1,99,1],opts:[2,6,1]};
 const SL={get count(){return [1,Math.max(deck(S.deck).length,2)]},speed:[10,300],hearts:[1,10],opts:[2,6]};
 // 랭킹모드 난이도: 떨어지는 시간(초) 처음 t0 → 마지막 문제 t1, 보기 수, 한 문제 점수
 const LV={'하':{t0:7,t1:3,opts:3,pt:10},'중':{t0:5,t1:2.2,opts:4,pt:20},'상':{t0:3.8,t1:1.6,opts:6,pt:30}};
+// 로봇런 난이도: 처음 속도 배수, 맞힐 때마다 빨라지는 배수·최대 배수, 반짝이(점프) 문제 비율, 점수 배수
+const RLV={'쉬움':{v:.75,acc:1.03,max:1.6,air:.2,pt:1},'보통':{v:1,acc:1.05,max:2.2,air:.3,pt:1.5},'어려움':{v:1.3,acc:1.06,max:2.6,air:.4,pt:2}};
 // 빨리 맞힌 배수: 나오자마자 ×3 → 바닥 직전 ×0.5 (떨어진 거리 비율 f 로 계산)
 const SPD_MAX=3,SPD_MIN=.5,gainOf=(pt,f)=>Math.round(pt*(SPD_MAX-(SPD_MAX-SPD_MIN)*Math.min(1,Math.max(0,f))));
 // 고른 묶음(deck)과 부품·로봇별 마지막 묶음(dk). 1.1.0 의 kind 는 올로AI 부품 / 올로AI 1단계로 옮긴다
@@ -282,11 +295,12 @@ function deckOf(o){
 }
 // 온라인 랭킹: 선생님 구글 시트에 배포한 Apps Script 웹 앱 주소만 받는다(tools/ranking_apps_script.gs)
 const NET_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-// 단계 골라 섞기(sel)·랭킹 입력(rk)·랭킹판 탭(bd)·학습 이름 가리기(lnHide): 저장값·백업은 검사해서 받는다
+// 단계 골라 섞기(sel)·랭킹 입력(rk)·랭킹판 탭(bd: ollo·x·run)·로봇런 난이도(rl)·최고 기록(rb: 묶음|난이도→점수)·학습 이름 가리기(lnHide): 저장값·백업은 검사해서 받는다
 function extra(o){
   const k=o.rk&&typeof o.rk==='object'?o.rk:{},str=v=>typeof v==='string'?v.trim().slice(0,20):'';
   return {sel:Array.isArray(o.sel)?[...new Set(o.sel)].filter(id=>DK[id]&&DK[id].g==='robots'&&!DK[id].m):[],
-    rk:{g:k.g==='x'?'x':'ollo',lvl:LV[k.lvl]?k.lvl:'중',school:str(k.school),name:str(k.name)},bd:o.bd==='x'?'x':'ollo',lnHide:o.lnHide===true,pw:typeof o.pw==='string'&&/^[0-9a-z]{1,8}$/.test(o.pw)?o.pw:'',
+    rk:{g:k.g==='x'?'x':'ollo',lvl:LV[k.lvl]?k.lvl:'중',school:str(k.school),name:str(k.name)},bd:o.bd==='x'||o.bd==='run'?o.bd:'ollo',rl:RLV[o.rl]?o.rl:'보통',
+    rb:Object.fromEntries(Object.entries(o.rb&&typeof o.rb==='object'?o.rb:{}).filter(([k,v])=>k.length<=60&&Number.isFinite(v)&&v>0).slice(0,300).map(([k,v])=>[k,Math.min(1e7,v|0)])),lnHide:o.lnHide===true,pw:typeof o.pw==='string'&&/^[0-9a-z]{1,8}$/.test(o.pw)?o.pw:'',
     net:{url:o.net&&NET_RE.test(o.net.url)?o.net.url:'',code:o.net&&typeof o.net.code==='string'?o.net.code.slice(0,40):''}};
 }
 let S=load();
@@ -336,7 +350,7 @@ function download(name,text){
 $('bk').onclick=()=>{
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   download('부품게임_백업_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+'.json',
-    JSON.stringify({app:'olloPartGame',v:3,settings:S,items:I,rank:RK}));
+    JSON.stringify({app:'olloPartGame',v:3,settings:S,items:I,rank:RK,run:RR}));
 };
 $('rs').onchange=e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -349,6 +363,7 @@ $('rs').onchange=e=>{
     Object.assign(S,deckOf(s),extra(s));
     // 랭킹 기록은 합친다(같은 기록은 한 번만)
     const seen=new Set(RK.map(e=>e.id+'/'+e.pts));for(const e of cleanRank(o.rank))if(!seen.has(e.id+'/'+e.pts))RK.push(e);saveRank();
+    const rs=new Set(RR.map(e=>e.id+'/'+e.pts));for(const e of cleanRun(o.run))if(!rs.has(e.id+'/'+e.pts))RR.push(e);saveRun();
     for(const k in DEF)if(k in s)S[k]=clamp(k,s[k]);
     if(+s.best>0)S.best=Math.max(S.best,+s.best|0);
     if(saveItems()){save();showMenu();toast('백업을 불러왔어요 ✅')}
@@ -490,6 +505,7 @@ let RK;try{RK=cleanRank(JSON.parse(localStorage.getItem(RKEY)))}catch(e){RK=[]}
 function saveRank(){try{localStorage.setItem(RKEY,JSON.stringify(RK))}catch(e){toast('저장 공간이 모자라요')}}
 // 온라인을 쓰면 시트 랭킹 + 아직 못 올린 이 기기 기록, 아니면 이 기기 기록
 function ranked(g){
+  if(g==='run')return RR.slice().sort((a,b)=>b.pts-a.pts||b.n-a.n||a.d.localeCompare(b.d));   // 로봇런은 이 기기 기록만
   let L=RK.filter(e=>e.g===g);
   if(netOn()&&online[g]){const ids=new Set(online[g].map(e=>e.id));L=online[g].concat(L.filter(e=>!ids.has(e.id)))}
   return L.sort((a,b)=>b.pts-a.pts||b.n-a.n||a.d.localeCompare(b.d));
@@ -509,7 +525,7 @@ async function netSend(){   // 아직 안 올린 랭킹 기록을 올린다. 실
   }catch(x){netErr='인터넷에 연결되지 않아 이 기기에 먼저 저장했어요'}finally{netBusy=false}
 }
 async function netLoad(g,force){   // 시트 랭킹 읽기(같은 탭은 10초에 한 번)
-  if(!netOn()||(!force&&Date.now()-(netAt[g]||0)<1e4))return;netAt[g]=Date.now();
+  if(g==='run'||!netOn()||(!force&&Date.now()-(netAt[g]||0)<1e4))return;netAt[g]=Date.now();
   try{const r=await netGet('g='+g);if(r.ok){online[g]=cleanRank(r.list);netErr=''}else netErr=r.err==='code'?'랭킹 코드가 맞지 않아요':'시트에서 읽지 못했어요'}
   catch(x){netErr='인터넷에 연결되지 않아 이 기기 기록만 보여요'}
   if(!$('menu').hidden&&S.bd===g)renderBoard();
@@ -518,10 +534,10 @@ const rankOf=(L,e)=>L.findIndex(x=>x.pts===e.pts)+1;   // 같은 점수는 같�
 let lastRk=null;
 function renderBoard(){
   const g=S.bd,L=ranked(g),B=$('board');
-  $('bdNote').textContent=netOn()?(online[g]&&!netErr?'🌐 온라인 랭킹(구글 시트)':'🌐 '+(netErr||'온라인 랭킹을 불러오는 중…')):'📱 이 기기 랭킹';
+  $('bdNote').textContent=g==='run'?'📱 이 기기 로봇런 랭킹':netOn()?(online[g]&&!netErr?'🌐 온라인 랭킹(구글 시트)':'🌐 '+(netErr||'온라인 랭킹을 불러오는 중…')):'📱 이 기기 랭킹';
   for(const b of $('bdSeg').children)b.classList.toggle('on',b.dataset.g===g);
   B.innerHTML='';
-  if(!L.length){const p=document.createElement('p');p.style.cssText='font-size:14px;opacity:.75;margin:6px';p.textContent='아직 기록이 없어요. 🏆 랭킹모드에 도전해 보세요!';return B.append(p)}
+  if(!L.length){const p=document.createElement('p');p.style.cssText='font-size:14px;opacity:.75;margin:6px';p.textContent=g==='run'?'아직 기록이 없어요. 🏃 로봇런에서 이름을 넣고 달려 보세요!':'아직 기록이 없어요. 🏆 랭킹모드에 도전해 보세요!';return B.append(p)}
   const t=document.createElement('table'),h=t.insertRow();
   for(const v of ['순위','학교','이름','점수','난이도']){const th=document.createElement('th');th.textContent=v;h.append(th)}
   for(const e of L){const r=t.insertRow();if(e.id===lastRk)r.className='me';for(const v of [rankOf(L,e),e.school,e.name,e.pts,e.lvl])r.insertCell().textContent=v}
@@ -561,7 +577,7 @@ $('edClose').onclick=()=>{$('edit').hidden=true;showMenu()};
 
 // ---- 게임 ----
 const part=$('part'),sky=$('sky'),robot=$('robot'),cardsEl=$('cards');
-let st='menu',mode='normal',pool,order,qi,hearts,maxH,nOpts,score,pts,cur,y,x,busy,robotX,robotTo,last,msgT=0;
+let sel=0,st='menu',mode='normal',pool,order,qi,hearts,maxH,nOpts,score,pts,cur,y,x,busy,robotX,robotTo,last,msgT=0;
 const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
 const base=n=>n.replace(/\(.*\)\s*$/,'').trim();
 let ac;function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.value=.08;o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
@@ -600,14 +616,26 @@ function next(){
     const b=document.createElement('button');b.className='card';b.innerHTML='<span class="k">'+(k+1)+'</span>';
     b.append(q.n);b.q=q;b.onclick=()=>pick(b);cardsEl.append(b);
   });
-  const c=cardsEl.children.length;cardsEl.style.gridTemplateColumns='repeat('+(c<=4?c:3)+',1fr)';cardsEl.classList.toggle('two',c>4);
+  const c=cardsEl.children.length;cardsEl.style.gridTemplateColumns='repeat('+(c<=4?c:3)+',minmax(0,1fr))';cardsEl.classList.toggle('two',c>4);
   robotTo=null;hud();
+  const cs=[...cardsEl.children];sel=cs.indexOf(under()||cs.reduce((m,b)=>Math.abs(mid(b)-robotX)<Math.abs(mid(m)-robotX)?b:m));markSel();
+}
+// 카드 가운데 x(#app 기준), 꼭두 아래에 있는 카드(가로로 겹치는 것, 고른 카드 먼저)
+const mid=b=>{const r=b.getBoundingClientRect();return r.left-$('app').getBoundingClientRect().left+r.width/2};
+function under(){
+  const cs=[...cardsEl.children].filter(b=>{const r=b.getBoundingClientRect(),a=$('app').getBoundingClientRect().left;return robotX>=r.left-a&&robotX<=r.right-a});
+  return cs.includes(cardsEl.children[sel])?cardsEl.children[sel]:cs[0]||null;
+}
+function markSel(){[...cardsEl.children].forEach((b,i)=>b.classList.toggle('sel',i===sel))}
+// 방향키: ←→ 한 칸, ↑↓ 한 줄(3열일 때). 꼭두는 그 카드 위로 가기만 하고, Space·Enter 를 눌러야 입력
+function moveSel(d){
+  const c=cardsEl.children.length;if(st!=='play'||busy||!c)return;
+  sel=Math.min(c-1,Math.max(0,sel+d));markSel();const b=cardsEl.children[sel];robotTo={x:mid(b),b,hold:true};
 }
 function place(){part.style.transform='translate('+x+'px,'+y+'px)'}
 function pick(b){
   if(st!=='play'||busy||b.classList.contains('bad'))return;
-  const r=b.getBoundingClientRect(),a=$('app').getBoundingClientRect();
-  robotTo={x:r.left-a.left+r.width/2,b};
+  sel=[...cardsEl.children].indexOf(b);markSel();robotTo={x:mid(b),b};
 }
 function land(b){
   robot.classList.remove('jump');void robot.offsetWidth;robot.classList.add('jump');
@@ -665,11 +693,11 @@ function loop(t){
     if(!busy){
       // 기본 속도: 하늘 높이를 약 7초에 떨어진다(속도 %·랭킹 가속은 fallTime)
       y+=sky.clientHeight/fallTime()*dt;place();
-      if(y>=sky.clientHeight-110)floorHit();
+      if(y>=sky.clientHeight-110){const u=!robotTo&&under();if(u&&u.q.n===cur.n&&!u.classList.contains('bad'))land(u);else floorHit()}
     }
     if(robotTo&&st==='play'){
       const d=robotTo.x-robotX,s=700*dt;
-      if(Math.abs(d)<=s){robotX=robotTo.x;const b=robotTo.b;robotTo=null;if(!busy)land(b)}
+      if(Math.abs(d)<=s){robotX=robotTo.x;const {b,hold}=robotTo;robotTo=null;if(!busy&&!hold)land(b)}
       else robotX+=Math.sign(d)*s;
     }
   }
@@ -695,14 +723,26 @@ addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if(!$('learn').hidden){if(e.key==='ArrowLeft')lnGo(-1);else if(e.key==='ArrowRight')lnGo(1);else if(e.key===' ')reveal();return}
   if(st!=='play'){if(e.key==='Enter'&&OVS.every(id=>$(id).hidden)&&!$('go').disabled)start(st==='end'?mode:'normal');return}
+  const cols=cardsEl.children.length<=4?99:3,mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key];
+  if(mv){e.preventDefault();if(Math.abs(mv)<99)moveSel(mv);return}
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();const b=cardsEl.children[sel];if(b)pick(b);return}
   const k=+e.key;if(k>=1&&k<=6&&cardsEl.children[k-1])pick(cardsEl.children[k-1]);
 });
 // ---- 로봇런: 꼭두로봇을 뒤에서 보며 3줄 길을 달린다. 그림이 뜨면 그 이름 판이 있는 줄로 옮기거나(◀▶) 뛰어서(▲) 부딪혀 맞힌다 ----
-// 깊이 z(0=꼭두 자리, 클수록 멀리)를 원근 비율 pz 로 화면에 옮긴다. 장애물: 상자(줄을 옮겨 피함), 낮은 울타리(뛰어넘음). 공중 이름 판은 뛰어야 닿는다
+// 깊이 z(0=꼭두 자리, 클수록 멀리)를 원근 비율 pz 로 화면에 옮긴다. 장애물: 상자(줄 옮기기), 낮은 울타리(점프), 높은 막대(▼ 슬라이딩)
+// 공중에 뜬 반짝이 이름 판은 뛰어야 닿는다. 기록은 이 기기의 로봇런 랭킹(RR)에 남는다(구글 시트에는 안 올림)
+const RRKEY='olloPartGame.run.v1';
+function cleanRun(a){
+  return (Array.isArray(a)?a:[]).filter(e=>e&&RLV[e.lvl]&&typeof e.school==='string'&&typeof e.name==='string'&&e.name.trim()&&Number.isFinite(e.pts))
+    .map(e=>({lvl:e.lvl,deck:String(e.deck||'').slice(0,40),school:e.school.trim().slice(0,20),name:e.name.trim().slice(0,20),pts:Math.max(0,Math.min(1e7,e.pts|0)),n:e.n|0,N:e.N|0,d:String(e.d||'').slice(0,16),id:String(e.id||'').slice(0,24)}));
+}
+let RR;try{RR=cleanRun(JSON.parse(localStorage.getItem(RRKEY)))}catch(e){RR=[]}
+function saveRun(){try{localStorage.setItem(RRKEY,JSON.stringify(RR))}catch(e){toast('저장 공간이 모자라요')}}
 const RN=(()=>{
-  const ov=$('run'),cv=$('rnCv'),g=cv.getContext('2d'),img=$('rnImg'),KD=10,FAR=46,JT=.7,JH=1.5;   // 원근 상수, 보이는 깊이, 점프 시간(초)·높이(칸)
+  const ov=$('run'),cv=$('rnCv'),g=cv.getContext('2d'),img=$('rnImg'),KD=12,FAR=46,JT=.7,JH=1.5,SLT=.75;   // 원근 상수, 보이는 깊이, 점프 시간(초)·높이(칸), 슬라이딩 시간
   const pz=z=>KD/(Math.max(z,-KD*.8)+KD);
   // 캐릭터: 올로AI 8단계 「꼭두」 그림. 과정표 그림은 흰 바탕이라 가장자리에서 이어진 흰색만 투명하게 바꾼다(몸의 흰 부분은 남음)
+  // 부품 이름 맞히기의 캐릭터(#robot)도 이 그림으로 바꾼다
   const KK=(ROBOTS[7]||[]).find(r=>r[0]==='꼭두'),kk=new Image();let me=null;
   kk.onload=()=>{const c=document.createElement('canvas'),w=c.width=kk.naturalWidth,h=c.height=kk.naturalHeight,x=c.getContext('2d');x.drawImage(kk,0,0);
     const d=x.getImageData(0,0,w,h),a=d.data,seen=new Uint8Array(w*h),stk=[];
@@ -711,41 +751,59 @@ const RN=(()=>{
       const p=stk.pop();if(seen[p])continue;seen[p]=1;const k=p*4;
       const lo=Math.min(a[k],a[k+1],a[k+2]),hi=Math.max(a[k],a[k+1],a[k+2]);if(a[k+3]>10&&(lo<200||hi-lo>20))continue;a[k+3]=0;const px=p%w;
       if(px>0)stk.push(p-1);if(px<w-1)stk.push(p+1);if(p>=w)stk.push(p-w);if(p<w*h-w)stk.push(p+w)}
-    x.putImageData(d,0,0);me=c};
+    x.putImageData(d,0,0);me=c;$('kkImg').src=c.toDataURL();$('kkImg').hidden=false;$('robotSvg').style.display='none'};
   if(KK)kk.src=KK[1];
-  let W,H,HY,Y0,RW,on=false,st='',t=0,last=0,v,v0,lane,lx,jt,inv,objs=[],q,P,order,qi,hearts,maxH,ok,pts,dist,msgT=0,nextT=0;
+  let W,H,HY,Y0,RW,on=false,st='',t=0,last=0,v,v0,R,lane,lx,jt,sl,inv,objs=[],q,P,order,qi,hearts,maxH,ok,pts,dist,msgT=0,nextT=0,lastId=null;
   const sy=z=>HY+(Y0-HY)*pz(z),sx=(l,z)=>W/2+(l-1)*RW*.72*pz(z),U=z=>RW*.42*pz(z);   // 화면 y, l 번 줄의 x, 한 칸 크기
   const jh=()=>jt>0?Math.sin(Math.PI*(1-jt/JT))*JH:0;
+  const bestKey=()=>S.deck+'|'+S.rl;
   function size(){const r=devicePixelRatio||1;W=ov.clientWidth;H=ov.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);HY=H*.3;Y0=H-110;RW=Math.min(W*.46,320)}
   function say(s){$('rnMsg').textContent=s;msgT=1.6}
   function hud(){$('rnH').textContent=maxH>10?'❤️ '+hearts+' / '+maxH:'❤️'.repeat(Math.max(hearts,0))+'🖤'.repeat(maxH-Math.max(hearts,0));$('rnS').textContent='⭐ '+pts+'점';$('rnP').textContent=Math.min(qi+1,order.length)+' / '+order.length}
+  // 시작 창: 난이도·학교·이름(이름을 넣으면 로봇런 랭킹에 남음)·최고 기록
   function open(){
     P=deck(S.deck);if(new Set(P.map(q=>q.n)).size<2)return;
-    const n=clamp('count',S.count);order=[];while(order.length<n)order.push(...shuffle(P.slice()));order.length=n;
-    maxH=hearts=clamp('hearts',S.hearts);v0=v=11*clamp('speed',S.speed)/100;
-    objs=[];lane=lx=1;jt=inv=qi=ok=pts=dist=nextT=0;st='play';
-    $('menu').hidden=$('rnEnd').hidden=true;ov.hidden=false;size();hud();ask();say('◀ ▶ 줄 옮기기 · ▲ 점프');
+    $('menu').hidden=$('rnEnd').hidden=true;ov.hidden=false;size();st='ready';objs=[];lane=lx=1;jt=sl=inv=0;
+    img.removeAttribute('src');$('rnTip').textContent='';$('rnOpts').innerHTML='';$('rnH').textContent=$('rnS').textContent=$('rnP').textContent='';
+    $('rnDeck').textContent=DK[S.deck].name+' · '+P.length+'개';$('rnSchool').value=S.rk.school;$('rnName').value=S.rk.name;showLv();$('rnStart').hidden=false;
     if(!on){on=true;last=0;requestAnimationFrame(frame)}
+  }
+  function showLv(){
+    for(const b of $('rnLv').children)b.classList.toggle('on',b.dataset.v===S.rl);
+    const b=S.rb[bestKey()];$('rnBest').textContent=b?'이 묶음 '+S.rl+' 최고 기록: '+b+'점':'';
+  }
+  function begin(){
+    S.rk.school=$('rnSchool').value.trim().slice(0,20);S.rk.name=$('rnName').value.trim().slice(0,20);save();
+    const n=clamp('count',S.count);order=[];while(order.length<n)order.push(...shuffle(P.slice()));order.length=n;
+    R=RLV[S.rl];maxH=hearts=clamp('hearts',S.hearts);v0=v=11*R.v*clamp('speed',S.speed)/100;
+    objs=[];lane=lx=1;jt=sl=inv=qi=ok=pts=dist=nextT=0;st='play';
+    $('rnStart').hidden=$('rnEnd').hidden=true;hud();ask();say('◀ ▶ 줄 옮기기 · ▲ 점프 · ▼ 슬라이딩');
   }
   function close(){ov.hidden=true;on=false;st='';img.removeAttribute('src');toHome()}
   // 한 문제: 장애물 두 줄(줄마다 1~2칸, 한 칸은 늘 비움) 뒤에 이름 판 한 줄. 보기는 이름이 서로 다른 3개(이름이 2가지뿐이면 2개)
   function ask(){
     if(qi>=order.length)return end(true);
-    q=order[qi];pool=P;nOpts=3;const ch=choices(q),ls=shuffle([0,1,2]),air=qi>0&&Math.random()<.3,z0=FAR+4;
-    for(const dz of [0,10])for(const l of shuffle([0,1,2]).slice(0,1+(Math.random()<.4)))objs.push({z:z0+dz,l,k:Math.random()<.5?'box':'bar'});
+    q=order[qi];pool=P;nOpts=3;const ch=choices(q),ls=shuffle([0,1,2]),air=qi>0&&Math.random()<R.air,z0=FAR+4;
+    for(const dz of [0,10])for(const l of shuffle([0,1,2]).slice(0,1+(Math.random()<.4)))objs.push({z:z0+dz,l,k:['box','bar','beam'][Math.random()*3|0]});
     ch.forEach((c,i)=>objs.push({z:z0+22,l:ls[i],k:'name',n:c.n,air,q,qi}));
-    img.src=q.img;$('rnTip').textContent=air?'⬆ 점프해서 이름에 부딪혀요':'이름이 있는 줄로 가서 부딪혀요';hud();
+    img.src=q.img;$('rnTip').textContent=air?'✨ 반짝이는 판은 점프해서 부딪혀요':'이름이 있는 줄로 가서 부딪혀요';
+    // 멀리 있는 판은 글자가 작아서, 다가오는 이름을 줄 순서대로 그림 아래에도 보여 준다
+    const by=['','',''];ch.forEach((c,i)=>by[ls[i]]=c.n);
+    $('rnOpts').innerHTML='';for(const n of by){const sp=document.createElement('span');sp.textContent=n||'—';if(air)sp.className='air';$('rnOpts').append(sp)}
+    hud();
   }
   function hurt(s){hearts--;beep(180,.25);say(s);hud();if(hearts<=0)end(false)}
   function cross(o,L,h){
-    if(o.k!=='name'){if(o.l===L&&(o.k==='box'||h<.55)&&inv<=0){inv=1.2;hurt('쿵! 장애물에 부딪혔어요')}return}
+    if(o.k!=='name'){
+      const hit=o.l===L&&(o.k==='box'||(o.k==='bar'&&h<.55)||(o.k==='beam'&&sl<=0));
+      if(hit&&inv<=0){inv=1.2;hurt(o.k==='beam'?'쿵! ▼ 슬라이딩으로 피해요':o.k==='bar'?'쿵! ▲ 점프로 넘어요':'쿵! 줄을 옮겨 피해요')}return}
     const row=objs.filter(b=>b.k==='name'&&b.qi===o.qi);for(const b of row)b.done=true;
     const b=row.find(b=>b.l===L&&(b.air?h>.6:h<1.1));qi++;nextT=1;
-    if(b&&b.n===o.q.n){b.res='good';ok++;const gain=Math.round(10*v/v0);pts+=gain;v=Math.min(v0*2.2,v*1.05);beep(880,.12);say('정답! +'+gain+'점');hud()}
-    else{if(b)b.res='bad';hurt((b?'아쉬워요! ':'놓쳤어요! ')+'정답은 「'+o.q.n+'」')}
+    if(b&&b.n===o.q.n){b.res='good';ok++;const gain=Math.round(10*R.pt*v/v0);pts+=gain;v=Math.min(v0*R.max,v*R.acc);beep(880,.12);say((o.air?'✨ ':'')+'정답! +'+gain+'점');hud()}
+    else{if(b)b.res='bad';hurt((b?'아쉬워요! ':o.air?'놓쳤어요! 반짝이 판은 점프! ':'놓쳤어요! ')+'정답은 「'+o.q.n+'」')}
   }
   function update(dt){
-    t+=dt;dist+=v*dt;if(jt>0)jt=Math.max(0,jt-dt);if(inv>0)inv-=dt;lx+=(lane-lx)*Math.min(1,dt*14);
+    t+=dt;dist+=v*dt;if(jt>0)jt=Math.max(0,jt-dt);if(sl>0)sl=Math.max(0,sl-dt);if(inv>0)inv-=dt;lx+=(lane-lx)*Math.min(1,dt*14);
     const h=jh(),L=Math.round(lx);
     for(const o of objs){const z=o.z;o.z-=v*dt;if(z>0&&o.z<=0&&!o.done&&st==='play')cross(o,L,h)}
     objs=objs.filter(o=>o.z>-3);
@@ -753,34 +811,53 @@ const RN=(()=>{
     if(msgT>0&&(msgT-=dt)<=0)$('rnMsg').textContent='';
   }
   function end(win){
-    st='end';img.removeAttribute('src');$('rnTip').textContent='';
+    st='end';img.removeAttribute('src');$('rnTip').textContent='';$('rnOpts').innerHTML='';
+    const k=bestKey(),nb=pts>(S.rb[k]||0);if(nb){S.rb[k]=pts;save()}
+    let p='맞힌 수 '+ok+' / '+order.length+'\n점수 '+pts+'점 · '+S.rl+(nb&&pts?'\n🎉 이 묶음 최고 기록!':'');
+    if(S.rk.name){   // 이름을 넣었으면 로봇런 랭킹에 남긴다
+      const d=new Date(),z=n=>String(n).padStart(2,'0');
+      const e={lvl:S.rl,deck:DK[S.deck].name,school:S.rk.school,name:S.rk.name,pts,n:ok,N:order.length,d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+      RR.push(e);saveRun();lastId=lastRk=e.id;S.bd='run';save();
+      const L=ranked('run');p+='\n🏃 로봇런 랭킹 '+rankOf(L,e)+'위 (모두 '+L.length+'명)';
+    }else p+='\n(이름을 넣으면 로봇런 랭킹에 올라요)';
     $('rnEndT').textContent=!win?'💥 하트가 다 떨어졌어요':ok===order.length?'🏆 모두 맞혔어요!':'🏁 완주!';
-    $('rnEndP').textContent='맞힌 수 '+ok+' / '+order.length+'\n점수 '+pts+'점';$('rnEnd').hidden=false;
+    $('rnEndP').textContent=p;$('rnEnd').hidden=false;
   }
   function act(a){
     if(st!=='play')return;
-    if(a==='L')lane=Math.max(0,lane-1);else if(a==='R')lane=Math.min(2,lane+1);else if(a==='J'&&jt<=0){jt=JT;beep(520,.05)}
+    if(a==='L')lane=Math.max(0,lane-1);else if(a==='R')lane=Math.min(2,lane+1);
+    else if(a==='J'&&jt<=0&&sl<=0){jt=JT;beep(520,.05)}
+    else if(a==='S'&&sl<=0){jt=0;sl=SLT;beep(300,.05)}   // 점프 중에 누르면 바로 내려와 미끄러진다
   }
   const quad=(a,b,c,d,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...c);g.lineTo(...d);g.fill()};
   const band=(z1,z2,w,col)=>quad([W/2-w*pz(z1),sy(z1)],[W/2+w*pz(z1),sy(z1)],[W/2+w*pz(z2),sy(z2)],[W/2-w*pz(z2),sy(z2)],col);
+  function star(x,y,r){g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.35:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.fill()}
   function drawObj(o){
     const u=U(o.z),x=sx(o.l,o.z),y=sy(o.z);g.lineWidth=Math.max(1,u*.05);g.strokeStyle='#2b3a5c';
     if(o.k==='box'){const w=u*1.25,h=u*1.3;g.fillStyle='#c9853f';g.fillRect(x-w/2,y-h,w,h);g.strokeRect(x-w/2,y-h,w,h);g.beginPath();g.moveTo(x-w/2,y-h);g.lineTo(x+w/2,y);g.moveTo(x+w/2,y-h);g.lineTo(x-w/2,y);g.stroke();return}
     if(o.k==='bar'){const w=u*1.4,h=u*.45;g.fillStyle='#2b3a5c';g.fillRect(x-w/2,y-h,u*.1,h);g.fillRect(x+w/2-u*.1,y-h,u*.1,h);
       for(let i=0;i<5;i++){g.fillStyle=i%2?'#fff':'#e8473b';g.fillRect(x-w/2+i*w/5,y-h,w/5,h*.5)}g.strokeRect(x-w/2,y-h,w,h*.5);return}
-    const w=u*1.58,h=u*.9,b=y-(o.air?u*1.25:u*.25);   // 이름 판(공중 판은 기둥 없이 높이 뜬다)
+    if(o.k==='beam'){const w=u*1.5,top=y-u*1.7,bh=u*.32,by=y-u*1.05;   // 높은 막대: 기둥 둘 + 노랑·검정 막대(아래로 미끄러져 지나감)
+      g.fillStyle='#2b3a5c';g.fillRect(x-w/2,top,u*.12,y-top);g.fillRect(x+w/2-u*.12,top,u*.12,y-top);
+      for(let i=0;i<6;i++){g.fillStyle=i%2?'#1c2a44':'#ffd23f';g.fillRect(x-w/2+i*w/6,by-bh,w/6,bh)}g.strokeRect(x-w/2,by-bh,w,bh);
+      if(u>18){g.fillStyle='#fff';g.font='800 '+u*.3+'px system-ui,"Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('▼',x,by+bh*.9)}return}
+    const w=u*1.58,h=u*.9,b=y-(o.air?u*1.25:u*.25);   // 이름 판(공중 판은 기둥 없이 높이 뜨고 반짝인다)
     if(!o.air){g.fillStyle='#2b3a5c';g.fillRect(x-u*.05,b,u*.1,y-b)}
-    g.fillStyle=o.res==='good'?'#9be3a6':o.res==='bad'?'#f0a0a0':'#fff';g.beginPath();g.roundRect(x-w/2,b-h,w,h,u*.12);g.fill();g.stroke();
-    let fs=u*.4;g.font='800 '+fs+'px system-ui,"Malgun Gothic",sans-serif';const tw=g.measureText(o.n).width;
+    if(o.air&&!o.done){g.save();g.shadowColor='#ffe066';g.shadowBlur=u*.5}
+    g.fillStyle=o.res==='good'?'#9be3a6':o.res==='bad'?'#f0a0a0':o.air?'#fff7cc':'#fff';g.beginPath();g.roundRect(x-w/2,b-h,w,h,u*.12);g.fill();
+    if(o.air&&!o.done)g.restore();
+    g.strokeStyle=o.air?'#e6a700':'#2b3a5c';g.stroke();
+    if(o.air&&!o.done){g.fillStyle='#ffd23f';for(let i=0;i<4;i++){const a=t*2.5+i*Math.PI/2,s=(.5+.5*Math.sin(t*9+i*2))*u*.22+u*.06;star(x+Math.cos(a)*w*.62,b-h/2+Math.sin(a)*h*.95,s)}}
+    let fs=u*.46;g.font='800 '+fs+'px system-ui,"Malgun Gothic",sans-serif';const tw=g.measureText(o.n).width;
     if(tw>w*.92){fs*=w*.92/tw;g.font='800 '+fs+'px system-ui,"Malgun Gothic",sans-serif'}
     g.fillStyle='#1c2a44';g.textAlign='center';g.textBaseline='middle';g.fillText(o.n,x,b-h/2);
   }
   function drawMe(){
-    const u=U(0),x=W/2+(lx-1)*RW*.72,h=jh(),y=Y0-h*u-(h?0:Math.abs(Math.sin(t*13))*u*.08),s=u*1.8;
-    g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,Y0,u*.6/(1+h*.4),u*.16,0,0,7);g.fill();
+    const u=U(0),x=W/2+(lx-1)*RW*.72,h=jh(),y=Y0-h*u-(h||sl?0:Math.abs(Math.sin(t*13))*u*.08),s=u*1.8,sq=sl>0?.5:1;   // 슬라이딩: 키를 반으로
+    g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,Y0,u*.6/(1+h*.4)*(sl>0?1.3:1),u*.16,0,0,7);g.fill();
     if(inv>0&&(t*10|0)%2)return;   // 부딪힌 뒤 잠깐 깜빡임
-    if(me){const r=Math.min(s/me.width,s/me.height);g.drawImage(me,x-me.width*r/2,y-me.height*r,me.width*r,me.height*r);return}
-    g.fillStyle='#4d8cff';g.fillRect(x-s*.25,y-s*.55,s*.5,s*.45);g.fillStyle='#f5f8ff';g.fillRect(x-s*.3,y-s,s*.6,s*.42);   // 그림이 없을 때 단순한 로봇
+    if(me){const r=Math.min(s/me.width,s/me.height),w=me.width*r*(sl>0?1.25:1),hh=me.height*r*sq;g.drawImage(me,x-w/2,y-hh,w,hh);return}
+    g.fillStyle='#4d8cff';g.fillRect(x-s*.25,y-s*.55*sq,s*.5,s*.45*sq);g.fillStyle='#f5f8ff';g.fillRect(x-s*.3,y-s*sq,s*.6,s*.42*sq);   // 그림이 없을 때 단순한 로봇
   }
   function draw(){
     let gr=g.createLinearGradient(0,0,0,HY);gr.addColorStop(0,'#5aa6f5');gr.addColorStop(1,'#d6ebff');g.fillStyle=gr;g.fillRect(0,0,W,HY+1);
@@ -796,18 +873,20 @@ const RN=(()=>{
     for(const o of vis)if(o.z<=0)drawObj(o);
   }
   function frame(tm){if(!on)return;const dt=Math.min((tm-(last||tm))/1000,.05);last=tm;if(st==='play'&&!RN.manual)update(dt);draw();requestAnimationFrame(frame)}
-  // 밀기(스와이프): 왼쪽·오른쪽 = 줄 옮기기, 위 = 점프. 아래 단추·키보드(←→, ↑·Space)도 된다
+  // 밀기(스와이프): 왼쪽·오른쪽 = 줄 옮기기, 위 = 점프, 아래 = 슬라이딩. 아래 단추·키보드(←→, ↑·Space, ↓)도 된다
   let sw;cv.onpointerdown=e=>{sw=[e.clientX,e.clientY]};
-  cv.onpointerup=e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy))act(dx<0?'L':'R');else if(dy<-30)act('J')};
+  cv.onpointerup=e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy))act(dx<0?'L':'R');else if(dy<-30)act('J');else if(dy>30)act('S')};
   for(const b of document.querySelectorAll('#rnPad button'))b.onpointerdown=e=>{e.preventDefault();act(b.dataset.a)};
+  for(const b of $('rnLv').children)b.onclick=()=>{S.rl=b.dataset.v;save();showLv()};
   addEventListener('resize',()=>{if(!ov.hidden)size()});
-  $('runBtn').onclick=open;$('rnAgain').onclick=open;$('rnHome').onclick=close;
+  $('runBtn').onclick=open;$('rnGo').onclick=begin;$('rnAgain').onclick=begin;$('rnHome').onclick=$('rnBack').onclick=close;$('rnLvBtn').onclick=open;
   function key(e){
-    const a={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowUp:'J',w:'J',W:'J',' ':'J'}[e.key];
-    if(a){e.preventDefault();act(a)}else if(e.key==='Enter'&&st==='end')open();
+    if(e.target.tagName==='INPUT'){if(e.key==='Enter')begin();return}
+    const a={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowUp:'J',w:'J',W:'J',' ':'J',ArrowDown:'S',s:'S',S:'S'}[e.key];
+    if(a&&st==='play'){e.preventDefault();act(a)}else if(e.key==='Enter'&&st!=='play'){e.preventDefault();begin()}
   }
   // 시험용: manual 이면 그림 그리기만 하고 움직임은 step 으로
-  return {open,close,act,key,manual:false,step:update,get s(){return {st,qi,ok,pts,hearts,lane,v,v0,objs,q:q&&q.n,N:order.length}}};
+  return {open,begin,close,act,key,manual:false,step:update,get s(){return {st,qi,ok,pts,hearts,lane,v,v0,sl,objs,q:q&&q.n,N:order&&order.length}}};
 })();
 showMenu();requestAnimationFrame(loop);
 </script></body></html>
