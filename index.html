@@ -69,6 +69,11 @@ html,body{margin:0;height:100%;background:#dbe7f7;font-family:system-ui,"Malgun 
 #cards.two .card{min-height:56px}
 .chk{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;width:100%;max-width:440px;text-align:left;font-size:15px}
 .chk label{background:rgba(255,255,255,.08);border-radius:8px;padding:7px 8px}
+#selList{grid-template-columns:1fr;overflow:auto;max-height:62vh}
+#selList summary{display:flex;align-items:center;gap:6px;list-style:none}#selList summary::-webkit-details-marker{display:none}#selList summary label{flex:1}
+#selList .tg{cursor:pointer;background:#dbe7ff;color:#1c2a44;border-radius:8px;padding:7px 9px;font-size:13px;font-weight:700;white-space:nowrap}#selList .tg::before{content:'▸ '}#selList details[open] .tg::before{content:'▾ '}
+#selList .rbs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 6px 14px}
+#selList .rbs label{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px 6px}#selList .rbs img{width:38px;height:38px;object-fit:contain;background:#fff;border-radius:6px}
 #lnImg{width:min(80vw,320px);height:min(60vw,260px);object-fit:contain;background:#fff;border-radius:14px;cursor:pointer}
 #lnName{font-size:26px;font-weight:800;min-height:1.4em;padding:2px 12px;cursor:pointer}
 #lnName.hide{color:transparent;background:rgba(255,255,255,.18);border-radius:8px;min-width:8em}
@@ -161,7 +166,7 @@ body:not(.admin) .adm{display:none!important}   /* 관리자 모드에서만 보
   </div>
 
   <div class="ov full" id="selOv" hidden>
-    <h2>☑️ 섞을 단계 고르기</h2>
+    <h2>☑️ 섞을 로봇 고르기</h2><p style="font-size:14px;margin:0">단계를 체크하면 그 단계 전체, ▸ 를 눌러 펼치면 로봇을 한 대씩 골라요</p>
     <div class="chk" id="selList"></div>
     <div class="btns"><button class="btn s" id="selAll">모두 고르기</button><button class="btn s" id="selNone">모두 해제</button></div>
     <button class="btn" id="selOk">확인</button>
@@ -218,8 +223,8 @@ body:not(.admin) .adm{display:none!important}   /* 관리자 모드에서만 보
     <div id="rnQ"><img id="rnImg" alt="문제 그림"><span id="rnTip"></span><div id="rnOpts" aria-label="다가오는 이름(왼쪽·가운데·오른쪽)"></div></div>
     <div id="rnMsg"></div>
     <div id="rnPad"><button data-a="J" aria-label="점프" style="grid-area:1/2">▲</button><button data-a="L" aria-label="왼쪽 줄로" style="grid-area:2/1">◀</button><button data-a="S" aria-label="슬라이딩" style="grid-area:2/2">▼</button><button data-a="R" aria-label="오른쪽 줄로" style="grid-area:2/3">▶</button></div>
-    <div class="ov" id="rnStart" hidden><h1>🏃 로봇런</h1><select id="rnDeckSel" aria-label="로봇런 게임 묶음"></select><button class="btn s" id="rnSelBtn" hidden>☑️ 섞을 단계 고르기</button><p id="rnDeck"></p>
-      <p style="font-size:14px">◀ ▶ 줄 옮기기 · ▲ 점프 · ▼ 슬라이딩 (밀기·방향키도 돼요)<br>✨ 반짝이는 이름 판은 점프해서 부딪혀요</p>
+    <div class="ov" id="rnStart" hidden><h1>🏃 로봇런</h1><select id="rnDeckSel" aria-label="로봇런 게임 묶음"></select><button class="btn s" id="rnSelBtn" hidden>☑️ 섞을 로봇 고르기</button><p id="rnDeck"></p>
+      <p style="font-size:14px">◀ ▶ 줄 옮기기 · ▲ 점프 · ▼ 슬라이딩 (방향키도 돼요)<br>화면 왼쪽·오른쪽 반을 톡 = 줄 옮기기 · 꼭두를 위로 끌면 점프, 아래로 끌면 슬라이딩<br>✨ 반짝이는 이름 판은 점프해서 부딪혀요</p>
       <div class="seg sm" id="rnLv"><button class="btn" data-v="쉬움">쉬움</button><button class="btn" data-v="보통">보통</button><button class="btn" data-v="어려움">어려움</button></div>
       <p style="font-size:14px">🏆 랭킹은 「랭킹모드 → 🏃 로봇런」에서 도전해요</p>
       <p id="rnBest"></p><button class="btn" id="rnGo">달리기 시작</button><button class="btn s" id="rnBack">처음 화면</button><button class="btn s adm" id="rnClear">이 기기 로봇런 기록 지우기</button></div>
@@ -241,10 +246,10 @@ for(const s of ['XB','XW','SD','XB2','CP'])DECKS.push({id:'r_'+s.toLowerCase(),g
 // 시리즈별 단계 묶음. 엑스로보 쪽에는 엑스로보 1~6단계와 XB·XW·SD·XB2·CP 단계를 넣는다
 const SER={ollo:{name:'올로AI',ids:DECKS.filter(d=>d.id.startsWith('r_ollo')).map(d=>d.id)},
   x:{name:'엑스로보',ids:DECKS.filter(d=>d.g==='robots'&&!d.id.startsWith('r_ollo')).map(d=>d.id)}};
-// 모음 묶음(m): 자기 목록 없이 여러 단계의 항목을 합친다. 단계 골라 섞기는 S.sel 에 고른 단계
+// 모음 묶음(m): 자기 목록 없이 여러 단계의 항목을 합친다. 로봇 골라 섞기는 S.sel 에 고른 단계·로봇(deck 에서 따로 처리)
 DECKS.push({id:'mix_ollo',g:'robots',name:'🎲 올로AI 전체 랜덤',m:()=>SER.ollo.ids},
   {id:'mix_x',g:'robots',name:'🎲 엑스로보 전체 랜덤',m:()=>SER.x.ids},
-  {id:'mix_sel',g:'robots',name:'☑️ 단계 골라 섞기',m:()=>S.sel});
+  {id:'mix_sel',g:'robots',name:'☑️ 로봇 골라 섞기',m:()=>S.sel});
 const DK=Object.fromEntries(DECKS.map(d=>[d.id,d]));
 // ---- 게임별 랭킹 열쇠 ----
 // 이름 맞히기 랭킹은 묶음 id(올로AI·엑스로보 로봇 전체 랜덤만 예전 기록과 이어지게 'ollo'·'x'), 로봇런은 'run:'+묶음 id
@@ -291,6 +296,7 @@ function cleanItems(o){
 let I;try{I=cleanItems(JSON.parse(localStorage.getItem(IKEY)))||EMPTY()}catch(e){I=EMPTY()}
 function saveItems(){try{localStorage.setItem(IKEY,JSON.stringify(I));return true}catch(e){toast('저장 공간이 모자라요. 추가한 사진을 몇 개 지워 주세요.');return false}}
 function deck(k){
+  if(k==='mix_sel')return S.sel.flatMap(v=>{const [id,q]=v.split(':');return deck(id).filter(x=>!q||x.id===q).map(x=>({...x,from:id}))});
   if(DK[k].m)return DK[k].m().flatMap(id=>deck(id).map(q=>({...q,from:id})));
   const d=I[k];
   return (DK[k].b||[]).map((x,i)=>{const id=k[0]+i;return {id,n:d.ren[id]||x[0],orig:x[0],img:d.pic[id]||x[1],pic:!!d.pic[id]}})
@@ -329,7 +335,7 @@ const NET_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 // 단계 골라 섞기(sel)·랭킹 입력(rk)·랭킹판 탭(bd: ollo·x·run)·로봇런 난이도(rl)·최고 기록(rb: 묶음|난이도→점수)·학습 이름 가리기(lnHide): 저장값·백업은 검사해서 받는다
 function extra(o){
   const k=o.rk&&typeof o.rk==='object'?o.rk:{},str=v=>typeof v==='string'?v.trim().slice(0,20):'';
-  return {sel:Array.isArray(o.sel)?[...new Set(o.sel)].filter(id=>DK[id]&&DK[id].g==='robots'&&!DK[id].m):[],
+  return {sel:Array.isArray(o.sel)?[...new Set(o.sel)].filter(v=>{const id=String(v).split(':')[0];return DK[id]&&DK[id].g==='robots'&&!DK[id].m}):[],
     rk:{m:k.m==='run'?'run':'catch',g:isKey(k.g)&&!k.g.startsWith('run:')?k.g:'ollo',lvl:LV[k.lvl]?k.lvl:'중',school:str(k.school),name:str(k.name)},bd:o.bd==='run'?'run:p_ollo':isKey(o.bd)?o.bd:'ollo',rl:RLV[o.rl]?o.rl:'보통',
     rb:Object.fromEntries(Object.entries(o.rb&&typeof o.rb==='object'?o.rb:{}).filter(([k,v])=>k.length<=60&&Number.isFinite(v)&&v>0).slice(0,300).map(([k,v])=>[k,Math.min(1e7,v|0)])),lnHide:o.lnHide===true,pw:typeof o.pw==='string'&&/^[0-9a-z]{1,8}$/.test(o.pw)?o.pw:'',
     net:{url:o.net&&NET_RE.test(o.net.url)?o.net.url:'',code:o.net&&typeof o.net.code==='string'?o.net.code.slice(0,40):''}};
@@ -357,9 +363,9 @@ for(const el of document.querySelectorAll('.num')){
 function showMenu(){
   const D=DK[S.deck],K=KIND[D.g],n=deck(S.deck).length;
   $('title').textContent=K.icon+' '+K.w+' 이름 맞히기';
-  $('intro').textContent='떨어지는 '+K.w+'의 이름 카드를 눌러요!\n바닥에 닿기 전에 맞혀야 해요.'+(kinds(S.deck)>=2?'':n>=2?'\n\n이름이 2가지 이상 있어야 보기를 만들 수 있어요.':D.id==='mix_sel'?'\n\n「섞을 단계 고르기」에서 로봇이 2개 이상 되게 단계를 골라 주세요.':D.m?'\n\n이 묶음에는 아직 로봇이 2개 이상 없어요.':'\n\n「'+D.name+'」에 '+K.w+'을 2개 이상 추가하면 시작할 수 있어요.\n「목록 고치기」에서 사진으로 추가하세요.');
+  $('intro').textContent='떨어지는 '+K.w+'의 이름 카드를 눌러요!\n바닥에 닿기 전에 맞혀야 해요.'+(kinds(S.deck)>=2?'':n>=2?'\n\n이름이 2가지 이상 있어야 보기를 만들 수 있어요.':D.id==='mix_sel'?'\n\n「섞을 로봇 고르기」에서 로봇을 2개 이상 골라 주세요.':D.m?'\n\n이 묶음에는 아직 로봇이 2개 이상 없어요.':'\n\n「'+D.name+'」에 '+K.w+'을 2개 이상 추가하면 시작할 수 있어요.\n「목록 고치기」에서 사진으로 추가하세요.');
   $('go').disabled=$('runBtn').disabled=kinds(S.deck)<2;$('learnBtn').disabled=n<1;$('rankBtn').disabled=kinds(S.deck)<2;
-  $('editBtn').hidden=D.m&&D.id!=='mix_sel';$('editBtn').textContent=D.id==='mix_sel'?'☑️ 섞을 단계 고르기':'✏️ 목록 고치기';
+  $('editBtn').hidden=D.m&&D.id!=='mix_sel';$('editBtn').textContent=D.id==='mix_sel'?'☑️ 섞을 로봇 고르기':'✏️ 목록 고치기';
   for(const b of document.querySelectorAll('.seg .btn'))b.classList.toggle('on',b.dataset.kind===D.g);
   const sel=$('deckSel');sel.innerHTML='';
   for(const d of DECKS)if(d.g===D.g)sel.add(new Option(d.name+' ('+deck(d.id).length+'개)',d.id,false,d.id===S.deck));
@@ -498,17 +504,29 @@ $('admClose').onclick=()=>{$('admOv').hidden=true};
 setAdmin((()=>{try{return sessionStorage.getItem(AKEY)==='1'}catch(e){return false}})());
 
 // ---- 단계 골라 섞기 ----
+// 단계마다 펼침 칸: 단계 체크 = 그 단계 전체, 펼치면 로봇을 한 대씩 고른다
 function openSel(){
   const L=$('selList');L.innerHTML='';
   for(const id of [...SER.ollo.ids,...SER.x.ids]){
-    const lb=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=id;c.checked=S.sel.includes(id);
-    lb.append(c,' '+DK[id].name+' ('+deck(id).length+')');L.append(lb);
+    const qs=deck(id),dt=document.createElement('details'),sm=document.createElement('summary'),lb=document.createElement('label'),c=document.createElement('input');
+    c.type='checkbox';c.className='stg';c.value=id;c.disabled=!qs.length;lb.append(c,' '+DK[id].name+' ('+qs.length+')');const tg=document.createElement('span');tg.className='tg';tg.textContent='로봇 고르기';sm.append(lb,tg);dt.append(sm);
+    const box=document.createElement('div');box.className='rbs';
+    for(const q of qs){const l=document.createElement('label'),k=document.createElement('input'),im=document.createElement('img');
+      k.type='checkbox';k.value=id+':'+q.id;k.checked=S.sel.includes(id)||S.sel.includes(k.value);im.src=q.img;im.alt='';l.append(k,im,q.n);box.append(l)}
+    dt.append(box);L.append(dt);
+    const sync=()=>{const ks=[...box.querySelectorAll('input')],n=ks.filter(k=>k.checked).length;c.checked=n>0&&n===ks.length;c.indeterminate=n>0&&n<ks.length};
+    c.onchange=()=>{for(const k of box.querySelectorAll('input'))k.checked=c.checked;sync()};box.onchange=sync;sync();
+    lb.onclick=e=>e.stopPropagation();   // 단계 체크를 눌러도 펼침은 그대로
   }
   $('selOv').hidden=false;
 }
-$('selAll').onclick=()=>{for(const c of $('selList').querySelectorAll('input'))c.checked=true};
-$('selNone').onclick=()=>{for(const c of $('selList').querySelectorAll('input'))c.checked=false};
-$('selOk').onclick=()=>{S.sel=[...$('selList').querySelectorAll('input:checked')].map(c=>c.value);save();$('selOv').hidden=true;showMenu();if(!$('run').hidden)RN.refresh()};
+const selSet=v=>{for(const c of $('selList').querySelectorAll('input:not(:disabled)')){c.checked=v;c.indeterminate=false}};
+$('selAll').onclick=()=>selSet(true);
+$('selNone').onclick=()=>selSet(false);
+$('selOk').onclick=()=>{
+  S.sel=[];for(const dt of $('selList').children){const c=dt.querySelector('.stg'),ks=[...dt.querySelectorAll('.rbs input:checked')];
+    if(c.checked)S.sel.push(c.value);else S.sel.push(...ks.map(k=>k.value))}
+  save();$('selOv').hidden=true;showMenu();if(!$('run').hidden)RN.refresh()};
 
 // ---- 학습하기: 사진과 이름을 한 장씩. 이름 가리기를 켜면 눌러야 보인다 ----
 let LN=[],li=0,lnShow=false;
@@ -837,7 +855,7 @@ const RN=(()=>{
   }
   function showDeck(){
     P=deck(S.deck);fillDecks($('rnDeckSel'),S.deck,id=>id,true);$('rnSelBtn').hidden=S.deck!=='mix_sel';const k=new Set(P.map(q=>q.n)).size;
-    $('rnDeck').textContent=k<2?(S.deck==='mix_sel'?'⚠️ 「섞을 단계 고르기」로 단계를 골라 주세요':'⚠️ 이 묶음에는 이름이 2가지 이상 있어야 해요'):P.length+'문제 중에서 나와요';$('rnGo').disabled=k<2;showLv();
+    $('rnDeck').textContent=k<2?(S.deck==='mix_sel'?'⚠️ 「섞을 로봇 고르기」로 로봇을 골라 주세요':'⚠️ 이 묶음에는 이름이 2가지 이상 있어야 해요'):P.length+'문제 중에서 나와요';$('rnGo').disabled=k<2;showLv();
   }
   $('rnDeckSel').onchange=()=>{const v=$('rnDeckSel').value;S.deck=S.dk[DK[v].g]=v;save();showDeck();if(v==='mix_sel'&&!S.sel.length)openSel()};
   $('rnSelBtn').onclick=openSel;
@@ -960,14 +978,20 @@ const RN=(()=>{
   // 꼭두를 누른 채 끌면 손끝을 바로 따라가고(가장 가까운 줄), 다른 곳을 밀면 손을 떼기 전에 바로 움직인다
   let sw=null;
   cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,u=U(0),cx=W/2+(lx-1)*RW*.72;
-    drag=st==='play'&&Math.abs(x-cx)<u*1.1&&y>Y0-u*2.2&&y<Y0+u*.4;sw={x:e.clientX,y:e.clientY,f:false};try{cv.setPointerCapture(e.pointerId)}catch(z){}};
+    drag=st==='play'&&Math.abs(x-cx)<u*1.1&&y>Y0-u*2.2&&y<Y0+u*.4;sw={x:e.clientX,y:e.clientY,rx:e.clientX,ry:e.clientY,f:false};try{cv.setPointerCapture(e.pointerId)}catch(z){}};
   cv.onpointermove=e=>{if(!sw||st!=='play')return;
     if(drag){const r=cv.getBoundingClientRect();lx=Math.max(0,Math.min(2,(e.clientX-r.left-W/2)/(RW*.72)+1));lane=Math.round(lx);
       // 끄는 중에 위로 올리면 점프, 아래로 내리면 슬라이딩(한 번 하면 그 자리에서 다시 잰다)
-      const dy=e.clientY-sw.y;if(Math.abs(dy)>30){act(dy<0?'J':'S');sw.y=e.clientY}return}
+      // 오작동 방지: 좌우로 움직이는 동안은 기준점을 따라 옮기고, 위아래가 40px 넘고 좌우의 2배 넘을 때만 점프·슬라이딩
+      const dx=e.clientX-sw.rx,dy=e.clientY-sw.ry;
+      if(Math.abs(dy)>40&&Math.abs(dy)>2*Math.abs(dx)){act(dy<0?'J':'S');sw.rx=e.clientX;sw.ry=e.clientY}
+      else if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){sw.rx=e.clientX;sw.ry=e.clientY}
+      return}
     if(sw.f)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
     if(Math.abs(dx)>22&&Math.abs(dx)>Math.abs(dy)){sw.f=true;act(dx<0?'L':'R')}else if(Math.abs(dy)>26){sw.f=true;act(dy<0?'J':'S')}};
-  cv.onpointerup=cv.onpointercancel=()=>{sw=null;drag=false};
+  // 밀지 않고 톡 누르면: 화면 왼쪽 반 = 왼쪽 줄, 오른쪽 반 = 오른쪽 줄
+  cv.onpointerup=e=>{if(sw&&!drag&&!sw.f&&st==='play'&&Math.hypot(e.clientX-sw.x,e.clientY-sw.y)<22){const r=cv.getBoundingClientRect();act(e.clientX-r.left<r.width/2?'L':'R')}sw=null;drag=false};
+  cv.onpointercancel=()=>{sw=null;drag=false};
   for(const b of document.querySelectorAll('#rnPad button'))b.onpointerdown=e=>{e.preventDefault();act(b.dataset.a)};
   for(const b of $('rnLv').children)b.onclick=()=>{S.rl=b.dataset.v;save();showLv()};
   addEventListener('resize',()=>{if(!ov.hidden)size()});
