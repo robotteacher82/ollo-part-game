@@ -180,6 +180,7 @@ body:not(.admin) .adm{display:none!important}   /* 관리자 모드에서만 보
     <h2>🏆 랭킹모드</h2>
     <p>고른 묶음의 모든 문제가 한 번씩 무작위로 나와요.
 맞힐수록 점점 빨라져요! 하트는 3개예요.</p>
+    <div class="seg sm" id="rkM"><button class="btn" data-m="catch">🏆 이름 맞히기</button><button class="btn" data-m="run">🏃 로봇런</button></div>
     <select id="rkDeck" aria-label="랭킹 게임 묶음"></select>
     <div class="seg sm" id="rkL"><button class="btn" data-v="하">난이도 하</button><button class="btn" data-v="중">중</button><button class="btn" data-v="상">상</button></div>
     <p id="rkInfo" style="font-size:14px;opacity:.85"></p>
@@ -220,7 +221,7 @@ body:not(.admin) .adm{display:none!important}   /* 관리자 모드에서만 보
     <div class="ov" id="rnStart" hidden><h1>🏃 로봇런</h1><select id="rnDeckSel" aria-label="로봇런 게임 묶음"></select><button class="btn s" id="rnSelBtn" hidden>☑️ 섞을 단계 고르기</button><p id="rnDeck"></p>
       <p style="font-size:14px">◀ ▶ 줄 옮기기 · ▲ 점프 · ▼ 슬라이딩 (밀기·방향키도 돼요)<br>✨ 반짝이는 이름 판은 점프해서 부딪혀요</p>
       <div class="seg sm" id="rnLv"><button class="btn" data-v="쉬움">쉬움</button><button class="btn" data-v="보통">보통</button><button class="btn" data-v="어려움">어려움</button></div>
-      <input type="text" id="rnSchool" maxlength="20" placeholder="학교 (선택)"><input type="text" id="rnName" maxlength="20" placeholder="이름 또는 별명 (넣으면 랭킹에 올라요)">
+      <p style="font-size:14px">🏆 랭킹은 「랭킹모드 → 🏃 로봇런」에서 도전해요</p>
       <p id="rnBest"></p><button class="btn" id="rnGo">달리기 시작</button><button class="btn s" id="rnBack">처음 화면</button><button class="btn s adm" id="rnClear">이 기기 로봇런 기록 지우기</button></div>
     <div class="ov" id="rnEnd" hidden><h1 id="rnEndT"></h1><p id="rnEndP"></p><button class="btn" id="rnAgain">다시 하기</button><button class="btn s" id="rnLvBtn">난이도 바꾸기</button><button class="btn s" id="rnHome">처음 화면</button></div>
   </div>
@@ -310,6 +311,7 @@ const LIM={count:[1,9999,1],speed:[1,1000,10],hearts:[1,99,1],opts:[2,6,1],acc:[
 // 슬라이더는 자주 쓰는 구간만. 더 큰 값은 입력칸·▲▼로
 const SL={get count(){return [1,Math.max(deck(S.deck).length,2)]},speed:[10,300],hearts:[1,10],opts:[2,6],acc:[0,20]};
 // 랭킹모드 난이도: 떨어지는 시간(초) 처음 t0 → 마지막 문제 t1, 보기 수, 한 문제 점수
+const RKL={'하':'쉬움','중':'보통','상':'어려움'},RKACC=4;   // 랭킹모드 로봇런: 하·중·상 → 로봇런 난이도, 빨라지기 고정(관리자 설정과 무관)
 const LV={'하':{t0:7,t1:3,opts:3,pt:10},'중':{t0:5,t1:2.2,opts:4,pt:20},'상':{t0:3.8,t1:1.6,opts:6,pt:30}};
 // 로봇런 난이도: 처음 속도 배수, 최대 배수(빨라지는 비율은 관리자 「빨라지기(%)」), 반짝이(점프) 문제 비율, 점수 배수
 const RLV={'쉬움':{v:.75,max:1.6,air:.2,pt:1},'보통':{v:1,max:2.2,air:.3,pt:1.5},'어려움':{v:1.25,max:2.6,air:.4,pt:2}};
@@ -328,7 +330,7 @@ const NET_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 function extra(o){
   const k=o.rk&&typeof o.rk==='object'?o.rk:{},str=v=>typeof v==='string'?v.trim().slice(0,20):'';
   return {sel:Array.isArray(o.sel)?[...new Set(o.sel)].filter(id=>DK[id]&&DK[id].g==='robots'&&!DK[id].m):[],
-    rk:{g:isKey(k.g)&&!k.g.startsWith('run:')?k.g:'ollo',lvl:LV[k.lvl]?k.lvl:'중',school:str(k.school),name:str(k.name)},bd:o.bd==='run'?'run:p_ollo':isKey(o.bd)?o.bd:'ollo',rl:RLV[o.rl]?o.rl:'보통',
+    rk:{m:k.m==='run'?'run':'catch',g:isKey(k.g)&&!k.g.startsWith('run:')?k.g:'ollo',lvl:LV[k.lvl]?k.lvl:'중',school:str(k.school),name:str(k.name)},bd:o.bd==='run'?'run:p_ollo':isKey(o.bd)?o.bd:'ollo',rl:RLV[o.rl]?o.rl:'보통',
     rb:Object.fromEntries(Object.entries(o.rb&&typeof o.rb==='object'?o.rb:{}).filter(([k,v])=>k.length<=60&&Number.isFinite(v)&&v>0).slice(0,300).map(([k,v])=>[k,Math.min(1e7,v|0)])),lnHide:o.lnHide===true,pw:typeof o.pw==='string'&&/^[0-9a-z]{1,8}$/.test(o.pw)?o.pw:'',
     net:{url:o.net&&NET_RE.test(o.net.url)?o.net.url:'',code:o.net&&typeof o.net.code==='string'?o.net.code.slice(0,40):''}};
 }
@@ -587,23 +589,25 @@ $('netSave').onclick=async()=>{
 };
 function showRk(){
   fillDecks($('rkDeck'),S.rk.g,rkey);
-  for(const b of $('rkL').children)b.classList.toggle('on',b.dataset.v===S.rk.lvl);
+  const run=S.rk.m==='run';for(const b of $('rkM').children)b.classList.toggle('on',(b.dataset.m==='run')===run);
+  for(const b of $('rkL').children){b.classList.toggle('on',b.dataset.v===S.rk.lvl);b.textContent=run?RKL[b.dataset.v]:b.dataset.v==='하'?'난이도 하':b.dataset.v}
   const v=LV[S.rk.lvl],n=new Set(deck(dkey(S.rk.g)).map(q=>q.n)).size;
-  $('rkInfo').textContent='보기 '+v.opts+'개 · 처음 '+v.t0+'초 → 마지막 문제 '+v.t1+'초 만에 떨어져요\n한 문제 '+v.pt+'점 × 빠르기 (나오자마자 맞히면 3배 ~ 바닥 직전 0.5배)'+(n<2?'\n⚠️ 이 묶음에는 이름이 2가지 이상 있어야 해요':'');
+  $('rkInfo').textContent=run?'🏃 문제 '+deck(dkey(S.rk.g)).length+'개가 한 번씩 · 하트 3개 · 맞힐 때마다 '+RKACC+'%씩 빨라져요\n장애물을 피하며 이름 판에 부딪혀 맞혀요'+(n<2?'\n⚠️ 이 묶음에는 이름이 2가지 이상 있어야 해요':''):'보기 '+v.opts+'개 · 처음 '+v.t0+'초 → 마지막 문제 '+v.t1+'초 만에 떨어져요\n한 문제 '+v.pt+'점 × 빠르기 (나오자마자 맞히면 3배 ~ 바닥 직전 0.5배)'+(n<2?'\n⚠️ 이 묶음에는 이름이 2가지 이상 있어야 해요':'');
   $('rkGo').disabled=n<2;$('rkClear').textContent='이 기기 랭킹 기록 지우기';
 }
+for(const b of $('rkM').children)b.onclick=()=>{S.rk.m=b.dataset.m;save();showRk()};
 $('rkDeck').onchange=()=>{S.rk.g=$('rkDeck').value;save();showRk()};
 for(const b of $('rkL').children)b.onclick=()=>{S.rk.lvl=b.dataset.v;save();showRk()};
 $('rankBtn').onclick=()=>{if(S.deck!=='mix_sel')S.rk.g=rkey(S.deck);$('rkSchool').value=S.rk.school;$('rkName').value=S.rk.name;$('netUrl').value=S.net.url;$('netCode').value=S.net.code;$('netMsg').textContent='';showRk();$('rankOv').hidden=false};
 $('rkClose').onclick=()=>{$('rankOv').hidden=true};
 $('rkClear').onclick=()=>{   // 두 번 눌러야 지운다(실수 방지)
   const b=$('rkClear');if(b.textContent!=='정말 지울까요?'){b.textContent='정말 지울까요?';return}
-  RK=RK.filter(e=>e.g!==S.rk.g);saveRank();b.textContent='이 기기 랭킹 기록 지우기';toast(keyName(S.rk.g)+' 랭킹 기록을 지웠어요');showMenu();
+  if(S.rk.m==='run'){RR=RR.filter(e=>e.g!=='run:'+dkey(S.rk.g));saveRun()}else{RK=RK.filter(e=>e.g!==S.rk.g);saveRank()}b.textContent='이 기기 랭킹 기록 지우기';toast((S.rk.m==='run'?'🏃 로봇런 · ':'')+keyName(S.rk.g)+' 랭킹 기록을 지웠어요');showMenu();
 };
 $('rkGo').onclick=()=>{
   const sc=$('rkSchool').value.trim(),nm=$('rkName').value.trim();
   if(!sc)return toast('학교를 적어 주세요');if(!nm)return toast('이름을 적어 주세요');
-  S.rk.school=sc.slice(0,20);S.rk.name=nm.slice(0,20);save();$('rankOv').hidden=true;start('rank');
+  S.rk.school=sc.slice(0,20);S.rk.name=nm.slice(0,20);save();$('rankOv').hidden=true;if(S.rk.m==='run')RN.rank();else start('rank');
 };
 $('edClose').onclick=()=>{$('edit').hidden=true;showMenu()};
 
@@ -818,21 +822,22 @@ const RN=(()=>{
   let drag=false,fxs=[],W,H,HY,Y0,RW,on=false,st='',t=0,last=0,v,v0,R,lane,lx,jt,sl,inv,objs=[],q,P,order,qi,hearts,maxH,ok,pts,dist,msgT=0,nextT=0,lastId=null;
   const sy=z=>HY+(Y0-HY)*pz(z),sx=(l,z)=>W/2+(l-1)*RW*.72*pz(z),U=z=>RW*.42*pz(z);   // 화면 y, l 번 줄의 x, 한 칸 크기
   const jh=()=>jt>0?Math.sin(Math.PI*(1-jt/JT))*JH:0;
-  const bestKey=()=>S.deck+'|'+S.rl;
+  let rk=false;const bestKey=()=>S.deck+'|'+S.rl;
   function size(){const r=devicePixelRatio||1;W=ov.clientWidth;H=ov.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);const qb=$('rnQ').getBoundingClientRect().bottom-ov.getBoundingClientRect().top;HY=Math.max(H*.18,Math.min(H*.45,qb+6));Y0=H-130-(parseFloat(getComputedStyle($('rnPad')).bottom)||16)+16;RW=Math.min(W*.46,320)}
   function say(s){$('rnMsg').textContent=s;msgT=1.6}
   function hud(){$('rnH').textContent=maxH>10?'❤️ '+hearts+' / '+maxH:'❤️'.repeat(Math.max(hearts,0))+'🖤'.repeat(maxH-Math.max(hearts,0));$('rnS').textContent='⭐ '+pts+'점';$('rnP').textContent=Math.min(qi+1,order.length)+' / '+order.length}
   // 시작 창: 난이도·학교·이름(이름을 넣으면 로봇런 랭킹에 남음)·최고 기록
   function open(){
+    rk=false;
     if(S.deck!=='mix_sel'&&!isKey('run:'+S.deck)){S.deck=DK[S.deck].g==='parts'?'p_ollo':'mix_ollo';save()}
     $('menu').hidden=$('rnEnd').hidden=true;ov.hidden=false;size();st='ready';objs=[];lane=lx=1;jt=sl=inv=0;
     img.removeAttribute('src');$('rnTip').textContent='';$('rnOpts').innerHTML='';$('rnH').textContent=$('rnS').textContent=$('rnP').textContent='';
-    showDeck();$('rnClear').textContent='이 기기 로봇런 기록 지우기';$('rnSchool').value=S.rk.school;$('rnName').value=S.rk.name;showLv();$('rnStart').hidden=false;
+    showDeck();$('rnClear').textContent='이 기기 로봇런 기록 지우기';showLv();$('rnStart').hidden=false;
     if(!on){on=true;last=0;requestAnimationFrame(frame)}
   }
   function showDeck(){
     P=deck(S.deck);fillDecks($('rnDeckSel'),S.deck,id=>id,true);$('rnSelBtn').hidden=S.deck!=='mix_sel';const k=new Set(P.map(q=>q.n)).size;
-    $('rnDeck').textContent=k<2?(S.deck==='mix_sel'?'⚠️ 「섞을 단계 고르기」로 단계를 골라 주세요':'⚠️ 이 묶음에는 이름이 2가지 이상 있어야 해요'):P.length+'문제 중에서 나와요'+(S.deck==='mix_sel'?' (랭킹에는 올라가지 않아요)':'');$('rnGo').disabled=k<2;showLv();
+    $('rnDeck').textContent=k<2?(S.deck==='mix_sel'?'⚠️ 「섞을 단계 고르기」로 단계를 골라 주세요':'⚠️ 이 묶음에는 이름이 2가지 이상 있어야 해요'):P.length+'문제 중에서 나와요';$('rnGo').disabled=k<2;showLv();
   }
   $('rnDeckSel').onchange=()=>{const v=$('rnDeckSel').value;S.deck=S.dk[DK[v].g]=v;save();showDeck();if(v==='mix_sel'&&!S.sel.length)openSel()};
   $('rnSelBtn').onclick=openSel;
@@ -841,10 +846,10 @@ const RN=(()=>{
     const b=S.rb[bestKey()];$('rnBest').textContent=b?'이 묶음 '+S.rl+' 최고 기록: '+b+'점':'';
   }
   function begin(){
-    P=deck(S.deck);if(new Set(P.map(q=>q.n)).size<2)return;
-    S.rk.school=$('rnSchool').value.trim().slice(0,20);S.rk.name=$('rnName').value.trim().slice(0,20);save();
-    const n=clamp('count',S.count);order=[];while(order.length<n)order.push(...shuffle(P.slice()));order.length=n;
-    R=RLV[S.rl];maxH=hearts=clamp('hearts',S.hearts);v0=v=13*R.v*clamp('speed',S.speed)/100;
+    P=deck(rk?dkey(S.rk.g):S.deck);if(new Set(P.map(q=>q.n)).size<2)return;
+    if(rk){order=shuffle(P.slice());R=RLV[RKL[S.rk.lvl]];maxH=hearts=3;v0=v=13*R.v}
+    else{const n=clamp('count',S.count);order=[];while(order.length<n)order.push(...shuffle(P.slice()));order.length=n;
+      R=RLV[S.rl];maxH=hearts=clamp('hearts',S.hearts);v0=v=13*R.v*clamp('speed',S.speed)/100}
     objs=[];lane=lx=1;jt=sl=inv=qi=ok=pts=dist=nextT=0;st='play';
     $('rnStart').hidden=$('rnEnd').hidden=true;hud();ask();say('◀ ▶ 줄 옮기기 · ▲ 점프 · ▼ 슬라이딩');
   }
@@ -870,7 +875,7 @@ const RN=(()=>{
     const b=row.find(b=>b.l===L&&(b.air?h>.6:h<1.1));qi++;nextT=1;
     const bx=sx(L,0),by=sy(0)-U(0)*(o.air?1.7:.7),cs=['#ffd23f','#ff7a59','#4d8cff','#3ccf8e','#c77dff'];
     if(b)for(let k=0;k<(b.n===o.q.n?34:10);k++){const a=Math.random()*6.28,s=100+Math.random()*220;fxs.push({x:bx,y:by,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,l:.9,c:b.n===o.q.n?cs[k%5]:'#e8473b'})}
-    if(b&&b.n===o.q.n){b.res='good';ok++;const gain=Math.round(10*R.pt*v/v0);pts+=gain;v=v0*Math.min(R.max,(1+clamp('acc',S.acc)/100)**ok);beep(880,.12);say((o.air?'✨ ':'')+'정답! +'+gain+'점');hud()}
+    if(b&&b.n===o.q.n){b.res='good';ok++;const gain=Math.round(10*R.pt*v/v0);pts+=gain;v=v0*Math.min(R.max,(1+(rk?RKACC:clamp('acc',S.acc))/100)**ok);beep(880,.12);say((o.air?'✨ ':'')+'정답! +'+gain+'점');hud()}
     else{if(b)b.res='bad';hurt((b?'아쉬워요! ':o.air?'놓쳤어요! 반짝이 판은 점프! ':'놓쳤어요! ')+'정답은 「'+o.q.n+'」')}
   }
   function update(dt){
@@ -883,16 +888,15 @@ const RN=(()=>{
   }
   function end(win){
     st='end';img.removeAttribute('src');$('rnTip').textContent='';$('rnOpts').innerHTML='';
-    const k=bestKey(),nb=pts>(S.rb[k]||0);if(nb){S.rb[k]=pts;save()}
-    let p='맞힌 수 '+ok+' / '+order.length+'\n점수 '+pts+'점 · '+S.rl+(nb&&pts?'\n🎉 이 묶음 최고 기록!':'');
-    if(S.deck==='mix_sel')p+='\n(단계 골라 섞기는 고른 단계마다 문제가 달라 랭킹에 올리지 않아요)';
-    else if(S.rk.name){   // 이름을 넣었으면 로봇런 랭킹에 남긴다
+    const k=bestKey(),nb=!rk&&pts>(S.rb[k]||0);if(nb){S.rb[k]=pts;save()}
+    let p=(rk?'🏆 랭킹 도전 · '+DK[dkey(S.rk.g)].name+'\n':'')+'맞힌 수 '+ok+' / '+order.length+'\n점수 '+pts+'점 · '+(rk?RKL[S.rk.lvl]:S.rl)+(nb&&pts?'\n🎉 이 묶음 최고 기록!':'');
+    if(rk){   // 랭킹모드로 달린 판만 로봇런 랭킹에 남긴다(조건이 모두 같아야 비교할 수 있다)
       const d=new Date(),z=n=>String(n).padStart(2,'0');
-      const e={g:'run:'+S.deck,up:0,lvl:S.rl,deck:DK[S.deck].name,school:S.rk.school,name:S.rk.name,pts,n:ok,N:order.length,d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+      const e={g:'run:'+dkey(S.rk.g),up:0,lvl:RKL[S.rk.lvl],deck:DK[dkey(S.rk.g)].name,school:S.rk.school,name:S.rk.name,pts,n:ok,N:order.length,d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
       RR.push(e);saveRun();lastId=lastRk=e.id;S.bd=e.g;save();
       const txt=()=>{const L=ranked(e.g);return '\n'+(netOn()?'🌐 ':'📱 ')+'로봇런 랭킹 '+rankOf(L,e)+'위 (모두 '+L.length+'명)'},base=p;p+=txt();
       if(netOn())netSend().then(()=>netLoad(e.g,true)).then(()=>{if(!$('rnEnd').hidden&&lastId===e.id)$('rnEndP').textContent=base+txt()+(netErr?'\n⚠️ '+netErr:'')});
-    }else p+='\n(이름을 넣으면 로봇런 랭킹에 올라요)';
+    }else p+='\n(🏆 랭킹은 「랭킹모드 → 🏃 로봇런」에서 도전해요)';
     $('rnEndT').textContent=!win?'💥 하트가 다 떨어졌어요':ok===order.length?'🏆 모두 맞혔어요!':'🏁 완주!';
     $('rnEndP').textContent=p;$('rnEnd').hidden=false;
   }
@@ -958,7 +962,9 @@ const RN=(()=>{
   cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,u=U(0),cx=W/2+(lx-1)*RW*.72;
     drag=st==='play'&&Math.abs(x-cx)<u*1.1&&y>Y0-u*2.2&&y<Y0+u*.4;sw={x:e.clientX,y:e.clientY,f:false};try{cv.setPointerCapture(e.pointerId)}catch(z){}};
   cv.onpointermove=e=>{if(!sw||st!=='play')return;
-    if(drag){const r=cv.getBoundingClientRect();lx=Math.max(0,Math.min(2,(e.clientX-r.left-W/2)/(RW*.72)+1));lane=Math.round(lx);return}
+    if(drag){const r=cv.getBoundingClientRect();lx=Math.max(0,Math.min(2,(e.clientX-r.left-W/2)/(RW*.72)+1));lane=Math.round(lx);
+      // 끄는 중에 위로 올리면 점프, 아래로 내리면 슬라이딩(한 번 하면 그 자리에서 다시 잰다)
+      const dy=e.clientY-sw.y;if(Math.abs(dy)>30){act(dy<0?'J':'S');sw.y=e.clientY}return}
     if(sw.f)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
     if(Math.abs(dx)>22&&Math.abs(dx)>Math.abs(dy)){sw.f=true;act(dx<0?'L':'R')}else if(Math.abs(dy)>26){sw.f=true;act(dy<0?'J':'S')}};
   cv.onpointerup=cv.onpointercancel=()=>{sw=null;drag=false};
@@ -968,14 +974,15 @@ const RN=(()=>{
   $('rnClear').onclick=()=>{   // 관리자: 두 번 눌러야 지운다
     const b=$('rnClear');if(b.textContent!=='정말 지울까요?'){b.textContent='정말 지울까요?';return}
     RR=[];saveRun();S.rb={};save();b.textContent='이 기기 로봇런 기록 지우기';showLv();toast('로봇런 기록을 지웠어요')};
-  $('runBtn').onclick=open;$('rnGo').onclick=begin;$('rnAgain').onclick=begin;$('rnHome').onclick=$('rnBack').onclick=close;$('rnLvBtn').onclick=open;
+  $('runBtn').onclick=open;$('rnGo').onclick=begin;$('rnAgain').onclick=begin;$('rnHome').onclick=$('rnBack').onclick=close;$('rnLvBtn').onclick=()=>{if(!rk)return open();close();const g=S.rk.g;$('rankBtn').click();S.rk.g=g;save();showRk()};
+  function rank(){open();rk=true;$('rnStart').hidden=true;begin()}
   function key(e){
     if(e.target.tagName==='INPUT'){if(e.key==='Enter')begin();return}
     const a={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowUp:'J',w:'J',W:'J',' ':'J',ArrowDown:'S',s:'S',S:'S'}[e.key];
     if(a&&st==='play'){e.preventDefault();act(a)}else if(e.key==='Enter'&&(st==='ready'||st==='end')){e.preventDefault();begin()}
   }
   // 시험용: manual 이면 그림 그리기만 하고 움직임은 step 으로
-  return {refresh:showDeck,open,begin,close,act,key,pause(){if(st==='play')st='pause'},resume(){if(st==='pause'){st='play';last=0}},manual:false,step:update,get s(){return {cx:W/2+(lx-1)*RW*.72,cy:Y0-U(0)*.8,step:RW*.72,lx,st,qi,ok,pts,hearts,lane,v,v0,sl,objs,q:q&&q.n,N:order&&order.length}}};
+  return {rank,refresh:showDeck,open,begin,close,act,key,pause(){if(st==='play')st='pause'},resume(){if(st==='pause'){st='play';last=0}},manual:false,step:update,get s(){return {cx:W/2+(lx-1)*RW*.72,cy:Y0-U(0)*.8,step:RW*.72,lx,st,qi,ok,pts,hearts,lane,v,v0,sl,jt,objs,q:q&&q.n,N:order&&order.length}}};
 })();
 // 꼭두를 누른 채 좌우로 끌면 손끝을 바로 따라가고(아래 카드가 골라짐), 다른 곳을 밀면 손을 떼기 전에 바로 한 칸 옮긴다. 위로 밀기 = 입력
 {let sw=null,drag=false;
