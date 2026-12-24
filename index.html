@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;background:#dbe7f7;font-family:system-ui,"Malgun 
 #msg{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:24px;font-weight:800;color:#1c2a44;text-shadow:0 1px 0 #fff;pointer-events:none}
 #floor{position:relative;height:74px;background:#8a97ad;border-top:4px solid #6b7890}
 #sky,#floor{touch-action:none}
+#selOv{z-index:30}   /* 로봇런 시작 창 위에도 뜨게 */
 #robot img,#robot svg,#part{pointer-events:none;-webkit-user-drag:none;user-select:none}   /* 그림 끌기가 손가락 끌기를 끊지 않게 */
 #robot{cursor:grab;position:absolute;bottom:56px;left:0;width:100px;height:96px;transform:translateX(-50%)}
 #robot>*{width:100%;height:100%;object-fit:contain;display:block}
@@ -216,7 +217,7 @@ body:not(.admin) .adm{display:none!important}   /* 관리자 모드에서만 보
     <div id="rnQ"><img id="rnImg" alt="문제 그림"><span id="rnTip"></span><div id="rnOpts" aria-label="다가오는 이름(왼쪽·가운데·오른쪽)"></div></div>
     <div id="rnMsg"></div>
     <div id="rnPad"><button data-a="J" aria-label="점프" style="grid-area:1/2">▲</button><button data-a="L" aria-label="왼쪽 줄로" style="grid-area:2/1">◀</button><button data-a="S" aria-label="슬라이딩" style="grid-area:2/2">▼</button><button data-a="R" aria-label="오른쪽 줄로" style="grid-area:2/3">▶</button></div>
-    <div class="ov" id="rnStart" hidden><h1>🏃 로봇런</h1><select id="rnDeckSel" aria-label="로봇런 게임 묶음"></select><p id="rnDeck"></p>
+    <div class="ov" id="rnStart" hidden><h1>🏃 로봇런</h1><select id="rnDeckSel" aria-label="로봇런 게임 묶음"></select><button class="btn s" id="rnSelBtn" hidden>☑️ 섞을 단계 고르기</button><p id="rnDeck"></p>
       <p style="font-size:14px">◀ ▶ 줄 옮기기 · ▲ 점프 · ▼ 슬라이딩 (밀기·방향키도 돼요)<br>✨ 반짝이는 이름 판은 점프해서 부딪혀요</p>
       <div class="seg sm" id="rnLv"><button class="btn" data-v="쉬움">쉬움</button><button class="btn" data-v="보통">보통</button><button class="btn" data-v="어려움">어려움</button></div>
       <input type="text" id="rnSchool" maxlength="20" placeholder="학교 (선택)"><input type="text" id="rnName" maxlength="20" placeholder="이름 또는 별명 (넣으면 랭킹에 올라요)">
@@ -252,10 +253,11 @@ const rkey=id=>id==='mix_ollo'?'ollo':id==='mix_x'?'x':id, dkey=k=>k==='ollo'?'m
 const isKey=k=>typeof k==='string'&&(k.startsWith('run:')?GAME_DECKS('ollo').concat(GAME_DECKS('x')).includes(k.slice(4)):GAME_DECKS('ollo').concat(GAME_DECKS('x')).includes(dkey(k)));
 const keyName=k=>k.startsWith('run:')?'🏃 로봇런 · '+DK[k.slice(4)].name:DK[dkey(k)].name;
 // 묶음 고르기 목록(시리즈별 묶음). val: 묶음 id → option 값
-function fillDecks(sel,cur,val){
+function fillDecks(sel,cur,val,withSel){
   sel.innerHTML='';
   for(const s of ['ollo','x']){const og=document.createElement('optgroup');og.label=SER[s].name;
     for(const id of GAME_DECKS(s))og.append(new Option(DK[id].name+' ('+deck(id).length+'개)',val(id),false,val(id)===cur));sel.append(og)}
+  if(withSel)sel.add(new Option(DK.mix_sel.name+' ('+deck('mix_sel').length+'개)','mix_sel',false,cur==='mix_sel'));
 }
 const KEY='olloPartGame.v1',IKEY='olloPartGame.items.v1';
 const $=id=>document.getElementById(id);
@@ -504,7 +506,7 @@ function openSel(){
 }
 $('selAll').onclick=()=>{for(const c of $('selList').querySelectorAll('input'))c.checked=true};
 $('selNone').onclick=()=>{for(const c of $('selList').querySelectorAll('input'))c.checked=false};
-$('selOk').onclick=()=>{S.sel=[...$('selList').querySelectorAll('input:checked')].map(c=>c.value);save();$('selOv').hidden=true;showMenu()};
+$('selOk').onclick=()=>{S.sel=[...$('selList').querySelectorAll('input:checked')].map(c=>c.value);save();$('selOv').hidden=true;showMenu();if(!$('run').hidden)RN.refresh()};
 
 // ---- 학습하기: 사진과 이름을 한 장씩. 이름 가리기를 켜면 눌러야 보인다 ----
 let LN=[],li=0,lnShow=false;
@@ -822,17 +824,18 @@ const RN=(()=>{
   function hud(){$('rnH').textContent=maxH>10?'❤️ '+hearts+' / '+maxH:'❤️'.repeat(Math.max(hearts,0))+'🖤'.repeat(maxH-Math.max(hearts,0));$('rnS').textContent='⭐ '+pts+'점';$('rnP').textContent=Math.min(qi+1,order.length)+' / '+order.length}
   // 시작 창: 난이도·학교·이름(이름을 넣으면 로봇런 랭킹에 남음)·최고 기록
   function open(){
-    if(!isKey('run:'+S.deck)){S.deck=DK[S.deck].g==='parts'?'p_ollo':'mix_ollo';save()}   // 단계 골라 섞기는 로봇런 묶음 목록에 없다
+    if(S.deck!=='mix_sel'&&!isKey('run:'+S.deck)){S.deck=DK[S.deck].g==='parts'?'p_ollo':'mix_ollo';save()}
     $('menu').hidden=$('rnEnd').hidden=true;ov.hidden=false;size();st='ready';objs=[];lane=lx=1;jt=sl=inv=0;
     img.removeAttribute('src');$('rnTip').textContent='';$('rnOpts').innerHTML='';$('rnH').textContent=$('rnS').textContent=$('rnP').textContent='';
     showDeck();$('rnClear').textContent='이 기기 로봇런 기록 지우기';$('rnSchool').value=S.rk.school;$('rnName').value=S.rk.name;showLv();$('rnStart').hidden=false;
     if(!on){on=true;last=0;requestAnimationFrame(frame)}
   }
   function showDeck(){
-    P=deck(S.deck);fillDecks($('rnDeckSel'),S.deck,id=>id);const k=new Set(P.map(q=>q.n)).size;
-    $('rnDeck').textContent=k<2?'⚠️ 이 묶음에는 이름이 2가지 이상 있어야 해요':P.length+'문제 중에서 나와요';$('rnGo').disabled=k<2;showLv();
+    P=deck(S.deck);fillDecks($('rnDeckSel'),S.deck,id=>id,true);$('rnSelBtn').hidden=S.deck!=='mix_sel';const k=new Set(P.map(q=>q.n)).size;
+    $('rnDeck').textContent=k<2?(S.deck==='mix_sel'?'⚠️ 「섞을 단계 고르기」로 단계를 골라 주세요':'⚠️ 이 묶음에는 이름이 2가지 이상 있어야 해요'):P.length+'문제 중에서 나와요'+(S.deck==='mix_sel'?' (랭킹에는 올라가지 않아요)':'');$('rnGo').disabled=k<2;showLv();
   }
-  $('rnDeckSel').onchange=()=>{const v=$('rnDeckSel').value;S.deck=S.dk[DK[v].g]=v;save();showDeck()};
+  $('rnDeckSel').onchange=()=>{const v=$('rnDeckSel').value;S.deck=S.dk[DK[v].g]=v;save();showDeck();if(v==='mix_sel'&&!S.sel.length)openSel()};
+  $('rnSelBtn').onclick=openSel;
   function showLv(){
     for(const b of $('rnLv').children)b.classList.toggle('on',b.dataset.v===S.rl);
     const b=S.rb[bestKey()];$('rnBest').textContent=b?'이 묶음 '+S.rl+' 최고 기록: '+b+'점':'';
@@ -882,7 +885,8 @@ const RN=(()=>{
     st='end';img.removeAttribute('src');$('rnTip').textContent='';$('rnOpts').innerHTML='';
     const k=bestKey(),nb=pts>(S.rb[k]||0);if(nb){S.rb[k]=pts;save()}
     let p='맞힌 수 '+ok+' / '+order.length+'\n점수 '+pts+'점 · '+S.rl+(nb&&pts?'\n🎉 이 묶음 최고 기록!':'');
-    if(S.rk.name){   // 이름을 넣었으면 로봇런 랭킹에 남긴다
+    if(S.deck==='mix_sel')p+='\n(단계 골라 섞기는 고른 단계마다 문제가 달라 랭킹에 올리지 않아요)';
+    else if(S.rk.name){   // 이름을 넣었으면 로봇런 랭킹에 남긴다
       const d=new Date(),z=n=>String(n).padStart(2,'0');
       const e={g:'run:'+S.deck,up:0,lvl:S.rl,deck:DK[S.deck].name,school:S.rk.school,name:S.rk.name,pts,n:ok,N:order.length,d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
       RR.push(e);saveRun();lastId=lastRk=e.id;S.bd=e.g;save();
@@ -971,7 +975,7 @@ const RN=(()=>{
     if(a&&st==='play'){e.preventDefault();act(a)}else if(e.key==='Enter'&&(st==='ready'||st==='end')){e.preventDefault();begin()}
   }
   // 시험용: manual 이면 그림 그리기만 하고 움직임은 step 으로
-  return {open,begin,close,act,key,pause(){if(st==='play')st='pause'},resume(){if(st==='pause'){st='play';last=0}},manual:false,step:update,get s(){return {cx:W/2+(lx-1)*RW*.72,cy:Y0-U(0)*.8,step:RW*.72,lx,st,qi,ok,pts,hearts,lane,v,v0,sl,objs,q:q&&q.n,N:order&&order.length}}};
+  return {refresh:showDeck,open,begin,close,act,key,pause(){if(st==='play')st='pause'},resume(){if(st==='pause'){st='play';last=0}},manual:false,step:update,get s(){return {cx:W/2+(lx-1)*RW*.72,cy:Y0-U(0)*.8,step:RW*.72,lx,st,qi,ok,pts,hearts,lane,v,v0,sl,objs,q:q&&q.n,N:order&&order.length}}};
 })();
 // 꼭두를 누른 채 좌우로 끌면 손끝을 바로 따라가고(아래 카드가 골라짐), 다른 곳을 밀면 손을 떼기 전에 바로 한 칸 옮긴다. 위로 밀기 = 입력
 {let sw=null,drag=false;
